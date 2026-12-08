@@ -31,12 +31,16 @@ html[data-theme="amber"] {
   --f-mono: "JetBrains Mono", "DM Mono", ui-monospace, Menlo, monospace;
   --f-sans: var(--f-mono); --f-display: var(--f-mono);
 }
+html[data-theme="signal"] {
+  --f-mono: "Geist Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --f-sans: var(--f-mono); --f-display: var(--f-mono); --f-serif: var(--f-mono);
+}
 html[data-theme="zen"] { --f-display: "Noto Serif JP", Georgia, serif; --f-mono: var(--f-sans); }
 html[data-font="sans"] { --mono: var(--f-sans); --display: var(--f-sans); }
 html[data-font="mono"] { --sans: var(--f-mono); --display: var(--f-mono); }
 pre, code, kbd, samp { font-family: var(--code); }
 
-/* ── Palettes (10 themes). Per theme: dark (default) → system-light (@media) → explicit [data-scheme] ── */
+/* ── Palettes (11 themes). Per theme: dark (default) → system-light (@media) → explicit [data-scheme] ── */
 
 /* ── Space — calm blue & teal ── */
 :root {
@@ -1038,6 +1042,114 @@ html[data-scheme="dark"][data-theme="tokyo-night"] {
   --hover-bg: rgba(255,255,255,.04);
   --row-hover: rgba(255,255,255,.02);
   --td-line: rgba(47,51,77,0.6);
+}
+
+/* Signal: anthracite and signal yellow. Yellow fills only what matters; as text on light it darkens to --accent. */
+html[data-theme="signal"] {
+  --bg0: #151719;
+  --bg1: #1b1d1f;
+  --bg2: #202326;
+  --bg3: #2a2e31;
+  --line: #33373b;
+  --line2: #272b2e;
+  --muted: #8b9195;
+  --mid: #a5abaf;
+  --text: #d9dcdd;
+  --heading: #f4f5f5;
+  --gold: #ff9a3d;
+  --jade: #8fd47c;
+  --accent: #ffc919;
+  --accent2: #8fb3cc;
+  --red: #ff6b5e;
+  --signal: #ffc919;
+  --on-signal: #161718;
+  --gold-bg: rgba(255,154,61,0.11);
+  --jade-bg: rgba(143,212,124,0.11);
+  --red-bg: rgba(255,107,94,0.11);
+  --accent-bg: rgba(255,201,25,0.11);
+  --hover-bg: rgba(255,255,255,.04);
+  --row-hover: rgba(255,255,255,.02);
+  --td-line: rgba(51,55,59,0.6);
+}
+@media (prefers-color-scheme: light) {
+  html:not([data-scheme="dark"])[data-theme="signal"] {
+    --bg0: #f6f6f4;
+    --bg1: #eaebe8;
+    --bg2: #ffffff;
+    --bg3: #dfe1dd;
+    --line: #d6d8d4;
+    --line2: #e4e6e2;
+    --muted: #62686b;
+    --mid: #4c5255;
+    --text: #24272a;
+    --heading: #0f1112;
+    --gold: #a54a00;
+    --jade: #2f6f2a;
+    --accent: #7d5d00;
+    --accent2: #35607e;
+    --red: #b3261e;
+    --signal: #f2c200;
+    --on-signal: #1b1d1f;
+    --gold-bg: rgba(165,74,0,0.11);
+    --jade-bg: rgba(47,111,42,0.11);
+    --red-bg: rgba(179,38,30,0.11);
+    --accent-bg: rgba(125,93,0,0.11);
+    --hover-bg: rgba(0,0,0,.035);
+    --row-hover: rgba(0,0,0,.018);
+    --td-line: rgba(214,216,212,0.7);
+  }
+}
+html[data-scheme="light"][data-theme="signal"] {
+  --bg0: #f6f6f4;
+  --bg1: #eaebe8;
+  --bg2: #ffffff;
+  --bg3: #dfe1dd;
+  --line: #d6d8d4;
+  --line2: #e4e6e2;
+  --muted: #62686b;
+  --mid: #4c5255;
+  --text: #24272a;
+  --heading: #0f1112;
+  --gold: #a54a00;
+  --jade: #2f6f2a;
+  --accent: #7d5d00;
+  --accent2: #35607e;
+  --red: #b3261e;
+  --signal: #f2c200;
+  --on-signal: #1b1d1f;
+  --gold-bg: rgba(165,74,0,0.11);
+  --jade-bg: rgba(47,111,42,0.11);
+  --red-bg: rgba(179,38,30,0.11);
+  --accent-bg: rgba(125,93,0,0.11);
+  --hover-bg: rgba(0,0,0,.035);
+  --row-hover: rgba(0,0,0,.018);
+  --td-line: rgba(214,216,212,0.7);
+}
+html[data-scheme="dark"][data-theme="signal"] {
+  --bg0: #151719;
+  --bg1: #1b1d1f;
+  --bg2: #202326;
+  --bg3: #2a2e31;
+  --line: #33373b;
+  --line2: #272b2e;
+  --muted: #8b9195;
+  --mid: #a5abaf;
+  --text: #d9dcdd;
+  --heading: #f4f5f5;
+  --gold: #ff9a3d;
+  --jade: #8fd47c;
+  --accent: #ffc919;
+  --accent2: #8fb3cc;
+  --red: #ff6b5e;
+  --signal: #ffc919;
+  --on-signal: #161718;
+  --gold-bg: rgba(255,154,61,0.11);
+  --jade-bg: rgba(143,212,124,0.11);
+  --red-bg: rgba(255,107,94,0.11);
+  --accent-bg: rgba(255,201,25,0.11);
+  --hover-bg: rgba(255,255,255,.04);
+  --row-hover: rgba(255,255,255,.02);
+  --td-line: rgba(51,55,59,0.6);
 }
 
 html[data-theme="nord"], html[data-theme="gruvbox"], html[data-theme="dracula"], html[data-theme="tokyo-night"] { --f-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, Menlo, monospace; }
@@ -3711,3 +3823,7 @@ input, textarea, select, .field-input { font-family: var(--sans, system-ui, sans
   .xfce-sb a::after, .xfce-sb button::after { content: ''; position: absolute; inset: -12px -6px; }
 }
 .orb-skel-list { display: grid; }
+
+/* Signal: main actions are filled yellow in every UI style (last in the file, so no style rule overrides it). */
+html[data-theme="signal"][data-theme] :is(.btn-primary, .btn-save) { background: var(--signal); border-color: var(--signal); color: var(--on-signal); font-weight: 600; }
+html[data-theme="signal"][data-theme] :is(.btn-primary, .btn-save):hover { background: color-mix(in srgb, var(--signal) 86%, #fff); color: var(--on-signal); }
