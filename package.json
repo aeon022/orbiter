@@ -28,16 +28,22 @@
   },
   "overrides": {
     "miniflare": {
-      "sharp": "0.35.5"
+      "sharp": "0.35.5",
+      "ws": "$ws"
     },
     "app-builder-lib": {
       "minimatch": "$minimatch"
     },
     "@electron/universal": {
       "minimatch": "$minimatch"
-    }
+    },
+    "tar": "$tar",
+    "cross-spawn": "$cross-spawn"
   },
   "devDependencies": {
-    "minimatch": "11.0.1"
+    "cross-spawn": "7.1.2",
+    "minimatch": "11.0.10",
+    "tar": "8.1.3",
+    "ws": "8.23.1"
   }
 }
