@@ -302,7 +302,7 @@ Hides the dock and status bar entirely. Smooth CSS transition. Persists across r
 | Theme | Dark | Light |
 |-------|------|-------|
 | **Space** | Space station HUD — cyan + electric blue | Solar Command — ice blue |
-| **Zen** | Japandi — slate, mauve, moss | Japandi light |
+| **Zen** | Wabi-sabi — kinari, persimmon, moss, ochre | warm kinari paper |
 | **Catppuccin** | Mocha | Latte |
 
 **Glass layout** (default) — frosted panels, backdrop blur, animated gradient orbs. Classic grid also available.
