@@ -274,7 +274,7 @@ html[data-theme="zen"] {
     --bg0: #f1ebe0;
     --bg1: #e8e0d1;
     --bg2: #f8f4ec;
-    --bg3: #dfd5c3;
+    --bg3: #e6ddce;
     --line: #d6cab6;
     --line2: #e0d6c4;
     --muted: #625d4f;
@@ -299,7 +299,7 @@ html[data-scheme="light"][data-theme="zen"] {
   --bg0: #f1ebe0;
   --bg1: #e8e0d1;
   --bg2: #f8f4ec;
-  --bg3: #dfd5c3;
+  --bg3: #e6ddce;
   --line: #d6cab6;
   --line2: #e0d6c4;
   --muted: #625d4f;
