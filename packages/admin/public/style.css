@@ -244,7 +244,7 @@ html[data-scheme="dark"][data-theme="missionctl"] {
   --td-line: rgba(30,30,46,0.6);
 }
 
-/* ── Zen (wabi-sabi: kinari, kakishibu, koke, bengara, kuchiba) ── */
+/* ── Zen (generated from missionctl-core/theme/presets/zen.yaml, tools/webcss.py) ── */
 html[data-theme="zen"] {
   --bg0: #1b1814;
   --bg1: #221e19;
