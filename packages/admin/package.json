@@ -1,6 +1,6 @@
 {
   "name": "@a83/orbiter-admin",
-  "version": "0.3.121",
+  "version": "0.3.122",
   "description": "Standalone admin server for Orbiter CMS",
   "type": "module",
   "main": "./src/server.js",
@@ -30,7 +30,7 @@
     "directory": "packages/admin"
   },
   "dependencies": {
-    "@a83/orbiter-core": "^0.3.22",
+    "@a83/orbiter-core": "^0.3.23",
     "@hono/node-server": "^2.1.6",
     "@noble/secp256k1": "^3.2.0",
     "zip-stream": "^7.0.5",

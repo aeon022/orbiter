@@ -64,7 +64,7 @@ function findAuthorField(schema) {
 }
 
 // Fields to display as metadata on entry detail pages
-const SKIP_FIELD_TYPES = new Set(['richtext', 'table', 'relation', 'weekdays']);
+const SKIP_FIELD_TYPES = new Set(['richtext', 'table', 'relation', 'weekdays', 'jsonld']);
 const SKIP_VALUES = new Set(['none', 'false', '0', 'null', 'undefined']);
 
 function formatFieldValue(val, type) {
@@ -324,6 +324,8 @@ export async function generateStaticSite(podPath, { themeId } = {}) {
         datePublished: entryData.date || '',
         dateModified: entry.updated_at || entryData.date || '',
         tags: entryData.tags,
+        // a `jsonld` field (Event, FAQ, Recipe, …) goes into <head> next to the page's own JSON-LD
+        structured: Object.entries(col.schema || {}).filter(([, d]) => d.type === 'jsonld').map(([k]) => entry.data[k]).find(v => v && typeof v === 'object'),
       }, navSummaries, rootFor(2)), { name: `${col.id}/${entry.slug}/index.html` });
 
       sitemapPages.push({ path: `/${col.id}/${entry.slug}/`, updated: entry.updated_at || entry.created_at });

@@ -272,6 +272,11 @@
     .comment-submit:hover { background:var(--accent); color:var(--bg0); }
     .weekday-grid { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
     .wd-btn { height:26px; min-width:32px; padding:0 4px; background:var(--bg0); border:1px solid var(--line); color:var(--muted); font-family:var(--mono); font-size:9px; cursor:pointer; transition:all .1s; border-radius:2px; }
+    .jl-field { display:flex; flex-direction:column; gap:6px; }
+    .jl-form { display:flex; flex-direction:column; gap:6px; }
+    .jl-label { font-size:9px; color:var(--muted); margin-bottom:2px; }
+    .jl-preview summary { font-size:9px; color:var(--muted); cursor:pointer; }
+    .jl-preview pre { font-family:var(--mono); font-size:10px; white-space:pre-wrap; background:var(--bg0); border:1px solid var(--line); padding:6px; max-height:260px; overflow:auto; }
     .wd-btn.active { background:var(--accent-bg); border-color:var(--accent); color:var(--accent); }
     .tag-input { width:100%; background:var(--bg0); border:1px solid var(--line); padding:6px 8px; color:var(--heading); font-family:var(--mono); font-size:11px; outline:none; transition:border-color .15s; border-radius:var(--radius); box-sizing:border-box; }
     .tag-input:focus { border-color:var(--accent); }
@@ -1203,6 +1208,8 @@
               }).join('') : '<div style="padding:10px;font-size:10px;color:var(--muted);">No entries</div>'}
             </div>
           </div>`;
+        } else if (field.type==='jsonld') {
+          fieldsHtml += jlFieldHtml(key, val);
         } else if (field.type==='url') {
           fieldsHtml += `<input type="url" class="field-input" name="${key}" value="${escHtml(val??'')}" placeholder="https://…" />`;
         } else if (field.type==='number') {
@@ -1370,6 +1377,8 @@
           <button class="comment-submit" id="comment-submit">Post comment</button>
         </div>`}
       `;
+
+      jlBind(panel);
 
       // Wire up weekday toggles
       panel.querySelectorAll('.wd-btn').forEach(btn=>{
@@ -1825,6 +1834,9 @@
         } else if (field.type==='table') {
           const raw = document.getElementById('tbl-val-'+key)?.value || '';
           try { data[key] = raw ? JSON.parse(raw) : []; } catch(e) { data[key] = []; }
+        } else if (field.type==='jsonld') {
+          const raw = document.getElementById('jl-val-'+key)?.value || '';
+          try { data[key] = raw ? JSON.parse(raw) : ''; } catch(e) { data[key] = ''; }
         } else if (field.type==='array'||field.type==='weekdays') {
           const raw = document.getElementById('wd-val-'+key)?.value || document.querySelector(`[name="${key}"]`)?.value || '';
           data[key] = raw ? raw.split(',').map(s=>s.trim()).filter(Boolean) : [];
@@ -2171,7 +2183,7 @@
       // Gather extra fields by group
       const groups = {};
       for (const [key, field] of extraFields) {
-        if (key === 'title' || key === 'body') continue;
+        if (key === 'title' || key === 'body' || field.type === 'jsonld') continue;
         const grp = field.group || 'Fields';
         if (!groups[grp]) groups[grp] = [];
         const el = document.querySelector(`[name="${key}"]`);
@@ -3637,6 +3649,107 @@
     document.getElementById('img-link-inp').addEventListener('keydown', e=>{
       if (e.key==='Enter') { e.preventDefault(); addExternalLink(); }
     });
+
+    // ── JSON-LD field (schema.org: Event, FAQ, Article, Recipe, Product) ──
+    // The stored value is the finished schema.org object; JL_FORMS maps it to a flat form and back,
+    // here and nowhere else. The public site renders it with jsonLd() from @a83/orbiter-core.
+    const JL_NESTED = { location:'Place', offers:'Offer', author:'Person', brand:'Brand' };
+    const JL_FORMS = {
+      Event:   [['name','Name'],['description','Description','textarea'],['startDate','Start','datetime'],['endDate','End','datetime'],
+                ['location.name','Venue'],['location.address','Address'],['image','Image URL','url'],
+                ['offers.price','Price','number'],['offers.priceCurrency','Currency (EUR)'],['offers.url','Ticket URL','url']],
+      FAQPage: [['mainEntity','Questions — question on the first line, answer below, blank line between pairs','faq']],
+      Article: [['headline','Headline'],['description','Description','textarea'],['datePublished','Published','date'],
+                ['dateModified','Modified','date'],['author.name','Author'],['image','Image URL','url']],
+      Recipe:  [['name','Name'],['description','Description','textarea'],['image','Image URL','url'],
+                ['prepTime','Prep time (minutes)','minutes'],['cookTime','Cook time (minutes)','minutes'],['recipeYield','Yield (e.g. 4 servings)'],
+                ['recipeIngredient','Ingredients — one per line','lines'],['recipeInstructions','Steps — one per line','steps']],
+      Product: [['name','Name'],['description','Description','textarea'],['image','Image URL','url'],['brand.name','Brand'],['sku','SKU'],
+                ['offers.price','Price','number'],['offers.priceCurrency','Currency (EUR)'],
+                ['offers.availability','Availability','availability']],
+    };
+    const jlGet = (o, path) => path.split('.').reduce((v, k) => v?.[k], o);
+    const jlTz = () => { const m = -new Date().getTimezoneOffset(), s = m < 0 ? '-' : '+', a = Math.abs(m);
+      return s + String(Math.floor(a/60)).padStart(2,'0') + ':' + String(a%60).padStart(2,'0'); };
+    // stored value → form string
+    function jlToInput(kind, v) {
+      if (v == null) return '';
+      if (kind === 'datetime') return String(v).slice(0,16);
+      if (kind === 'minutes') { const m = String(v).match(/^PT(?:(\d+)H)?(?:(\d+)M)?$/); return m ? String((+m[1]||0)*60 + (+m[2]||0)) : ''; }
+      if (kind === 'lines') return Array.isArray(v) ? v.join('\n') : '';
+      if (kind === 'steps') return Array.isArray(v) ? v.map(s => s?.text ?? s).join('\n') : '';
+      if (kind === 'faq') return Array.isArray(v) ? v.map(q => `${q?.name ?? ''}\n${q?.acceptedAnswer?.text ?? ''}`).join('\n\n') : '';
+      if (kind === 'availability') return String(v).replace('https://schema.org/','');
+      return String(v);
+    }
+    // form string → stored value
+    function jlFromInput(kind, s) {
+      s = String(s ?? '').trim();
+      if (!s) return '';
+      if (kind === 'datetime') return s + ':00' + jlTz();
+      if (kind === 'number') return Number(s);
+      if (kind === 'minutes') return 'PT' + Math.max(0, parseInt(s,10)||0) + 'M';
+      if (kind === 'lines') return s.split('\n').map(x=>x.trim()).filter(Boolean);
+      if (kind === 'steps') return s.split('\n').map(x=>x.trim()).filter(Boolean).map(text=>({'@type':'HowToStep', text}));
+      if (kind === 'faq') return s.split(/\n\s*\n/).map(b => { const [q, ...a] = b.trim().split('\n');
+        return {'@type':'Question', name:q.trim(), acceptedAnswer:{'@type':'Answer', text:a.join('\n').trim()}}; }).filter(q=>q.name);
+      if (kind === 'availability') return 'https://schema.org/' + s;
+      return s;
+    }
+    function jlFormHtml(key, type, obj) {
+      return (JL_FORMS[type] || []).map(([path, label, kind='text']) => {
+        const v = escHtml(jlToInput(kind, jlGet(obj, path)));
+        const a = `class="field-input jl-inp" data-key="${key}" data-path="${path}" data-kind="${kind}"`;
+        const ctl = kind === 'textarea' || kind === 'lines' || kind === 'steps' || kind === 'faq'
+          ? `<textarea ${a} rows="${kind==='faq'?8:kind==='textarea'?3:5}" style="resize:vertical;">${v}</textarea>`
+          : kind === 'availability'
+          ? `<select ${a.replace('field-input','field-select')}>${['','InStock','OutOfStock','PreOrder','SoldOut'].map(o=>`<option value="${o}"${v===o?' selected':''}>${o||'—'}</option>`).join('')}</select>`
+          : `<input ${a} type="${kind==='datetime'?'datetime-local':kind==='date'?'date':kind==='number'||kind==='minutes'?'number':kind==='url'?'url':'text'}" value="${v}" />`;
+        return `<div class="jl-row"><div class="jl-label">${escHtml(label)}</div>${ctl}</div>`;
+      }).join('');
+    }
+    function jlFieldHtml(key, val) {
+      const obj = val && typeof val === 'object' ? val : (() => { try { return JSON.parse(val || 'null'); } catch { return null; } })();
+      const type = obj?.['@type'] || '';
+      return `<div class="jl-field" id="jl-${key}">
+        <select class="field-select jl-type" data-key="${key}">
+          <option value="">— none —</option>${Object.keys(JL_FORMS).map(t=>`<option value="${t}"${t===type?' selected':''}>${t==='FAQPage'?'FAQ':t}</option>`).join('')}
+        </select>
+        <div class="jl-form" id="jl-form-${key}">${jlFormHtml(key, type, obj)}</div>
+        <details class="jl-preview"><summary>JSON-LD preview</summary><pre id="jl-pre-${key}"></pre></details>
+        <input type="hidden" name="${key}" id="jl-val-${key}" value="${escHtml(obj ? JSON.stringify(obj) : '')}" />
+      </div>`;
+    }
+    // read the form back into the hidden value (and the preview)
+    function jlSync(key) {
+      const type = document.querySelector(`.jl-type[data-key="${key}"]`)?.value || '';
+      let obj = '';
+      if (type) {
+        obj = {'@type': type};
+        document.querySelectorAll(`#jl-form-${key} .jl-inp`).forEach(el => {
+          const v = jlFromInput(el.dataset.kind, el.value);
+          if (v === '' || (Array.isArray(v) && !v.length)) return;
+          const [head, sub] = el.dataset.path.split('.');
+          if (sub) { obj[head] ??= {'@type': JL_NESTED[head]}; obj[head][sub] = v; } else obj[head] = v;
+        });
+      }
+      document.getElementById('jl-val-'+key).value = obj ? JSON.stringify(obj) : '';
+      const pre = document.getElementById('jl-pre-'+key);
+      if (pre) pre.textContent = obj ? JSON.stringify({'@context':'https://schema.org', ...obj}, null, 2) : '';
+    }
+    function jlBind(panel) {
+      panel.querySelectorAll('.jl-type').forEach(sel => {
+        const key = sel.dataset.key;
+        sel.addEventListener('change', () => {
+          // keep what still fits (name, description, image …) when switching type
+          let cur = null; try { cur = JSON.parse(document.getElementById('jl-val-'+key).value || 'null'); } catch {}
+          document.getElementById('jl-form-'+key).innerHTML = jlFormHtml(key, sel.value, cur);
+          jlSync(key); scheduleAutosave();
+        });
+        panel.querySelector('#jl-form-'+key).addEventListener('input', () => { jlSync(key); scheduleAutosave(); });
+        jlSync(key);
+      });
+    }
 
     function escHtml(str) {
       return String(str??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');

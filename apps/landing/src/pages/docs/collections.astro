@@ -32,8 +32,18 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
     <tr><td><code>table</code></td><td>Mini-spreadsheet — editable rows & columns, first row is header</td><td>TEXT (JSON 2D array <code>string[][]</code>)</td></tr>
     <tr><td><code>boolean</code></td><td>On/off toggle</td><td>TEXT (<code>true</code> / <code>false</code>)</td></tr>
     <tr><td><code>relation</code></td><td>Entry picker (cross-collection)</td><td>TEXT (JSON array of UUIDs)</td></tr>
+    <tr><td><code>jsonld</code></td><td>Structured data (schema.org): pick Event, FAQ, Article, Recipe or Product and fill a short form, with a live JSON-LD preview</td><td>TEXT (JSON object with <code>@type</code>)</td></tr>
   </tbody>
 </table>
+
+<h2>Structured data (JSON-LD)</h2>
+<p>A <code>jsonld</code> field gives search engines rich results for an entry: event dates and tickets, FAQ answers, recipe times, product prices. The static publish writes it into the page's <code>&lt;head&gt;</code> automatically. In your own Astro pages, render it with <code>jsonLd()</code>, which adds <code>@context</code>, drops empty values and escapes the text so it cannot break out of the script element:</p>
+<pre><code>---
+import &#123; getEntry &#125; from 'orbiter:collections';
+import &#123; jsonLd &#125; from '@a83/orbiter-integration';
+const entry = await getEntry('events', Astro.params.slug);
+---
+&lt;script type="application/ld+json" set:html=&#123;jsonLd(entry.data.structured)&#125; /&gt;</code></pre>
 
 <h2>Singleton collections</h2>
 <p>Mark a collection as <strong>singleton</strong> in the Schema editor to give it exactly one entry that opens directly from the sidebar — no entries list. Useful for site-wide settings, an About page, or a homepage hero block.</p>

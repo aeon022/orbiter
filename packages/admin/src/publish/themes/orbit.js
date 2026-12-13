@@ -1,3 +1,5 @@
+import { jsonLd as jsonLdText } from '@a83/orbiter-core';
+
 function esc(str) {
   if (!str) return '';
   return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -320,7 +322,7 @@ article header h1{font-size:clamp(26px,5vw,40px);font-weight:800;letter-spacing:
     const ogImage = meta.ogImage || '';
 
     const jsonLd = meta.type === 'article'
-      ? JSON.stringify({
+      ? jsonLdText({
           '@context': 'https://schema.org',
           '@type': 'BlogPosting',
           'headline': meta.title || '',
@@ -335,7 +337,7 @@ article header h1{font-size:clamp(26px,5vw,40px);font-weight:800;letter-spacing:
           ...(Array.isArray(meta.tags) && meta.tags.length ? { 'keywords': meta.tags.join(', ') } : {}),
           'publisher': { '@type': 'Organization', 'name': site.name, ...(siteUrl ? { 'url': siteUrl } : {}) },
         })
-      : JSON.stringify({
+      : jsonLdText({
           '@context': 'https://schema.org',
           '@type': 'WebSite',
           'name': site.name,
@@ -360,6 +362,7 @@ article header h1{font-size:clamp(26px,5vw,40px);font-weight:800;letter-spacing:
   <link rel="icon" href="${FAVICON}">
   <link rel="stylesheet" href="${r}style.css">
   <script type="application/ld+json">${jsonLd}</script>
+  ${meta.structured ? `<script type="application/ld+json">${jsonLdText(meta.structured)}</script>` : ''}
 </head>
 <body>
   <header class="site-header">

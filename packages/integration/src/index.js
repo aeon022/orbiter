@@ -12,6 +12,8 @@
  * The admin UI runs separately via @a83/orbiter-admin.
  */
 import { openPod } from '@a83/orbiter-core';
+// for Astro pages: <script type="application/ld+json" set:html={jsonLd(entry.data.schema)} />
+export { jsonLd } from '@a83/orbiter-core';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
 import { writeFileSync } from 'node:fs';
@@ -28,6 +30,7 @@ function fieldToTs(field, allCols) {
     case 'date': case 'datetime': case 'image': case 'media': case 'file':
       return 'string';
     case 'table': return 'string[][]';
+    case 'jsonld': return 'Record<string, unknown>'; // schema.org object; render with jsonLd()
     case 'number':   return 'number';
     case 'boolean':  return 'boolean';
     case 'array': case 'weekdays': return 'string[]';

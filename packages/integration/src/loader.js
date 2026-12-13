@@ -244,6 +244,9 @@ export function orbiterSchema(podPath, collectionId) {
       case 'table':
         shape[key] = z.array(z.array(z.string())).optional();
         break;
+      case 'jsonld':
+        shape[key] = z.record(z.string(), z.unknown()).optional();
+        break;
       case 'select':
         if (field.options?.length) {
           shape[key] = z.enum(field.options).optional();
