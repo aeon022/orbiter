@@ -24,13 +24,13 @@
     "turndown": "^7.2.5"
   },
   "devDependencies": {
-    "electron": "45.6.1",
+    "electron": "45.7.0",
     "electron-builder": "^26.0.0"
   },
   "build": {
     "appId": "sh.orbiter.desktop",
     "productName": "Orbiter",
-    "electronVersion": "45.6.1",
+    "electronVersion": "45.7.0",
     "publish": {
       "provider": "github",
       "owner": "aeon022",
