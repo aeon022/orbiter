@@ -1,8 +1,37 @@
+      <div class="update-card" id="update-deps-node22" data-date="2026-12-13">
+        <div class="update-date">Dec<br />2026</div>
+        <div class="update-dot"></div>
+        <div class="update-body">
+          <div class="update-tag">admin@0.3.123 · core@0.3.24 · integration@0.3.25 · mcp@0.1.7 — Latest</div>
+          <div class="update-title">Node 22, current dependencies</div>
+          <ul class="update-items">
+            <li><strong>Node 22 or newer.</strong> core moves to better-sqlite3 13, which needs Node 22 (Node 20 reached end of life in April 2026). It ships prebuilt Node-API binaries, so installs no longer compile SQLite and the same build runs in Node and Electron.</li>
+            <li><strong>Updates.</strong> marked 18 for Markdown in the static publish, Hono, nodemailer, sharp, turndown, the S3 client and the MCP SDK; the desktop app runs on Electron 45.</li>
+            <li><strong>Security.</strong> css-what 8.1 for the astro → svgo chain. What npm audit still reports is electron-builder's build-time tooling, which never ships to sites.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="update-card" id="update-jsonld" data-date="2026-12-13">
+        <div class="update-date">Dec<br />2026</div>
+        <div class="update-dot"></div>
+        <div class="update-body">
+          <div class="update-tag">admin@0.3.122 · core@0.3.23 · integration@0.3.24</div>
+          <div class="update-title">Structured data (JSON-LD) and new palettes</div>
+          <ul class="update-items">
+            <li><strong>Structured data field.</strong> A new field type <code>jsonld</code> gives an entry schema.org data for rich search results: pick Event, FAQ, Article, Recipe or Product, fill a short form, and see the JSON-LD live. The static publish writes it into the page's <code>&lt;head&gt;</code>; in Astro pages, render it with <code>jsonLd()</code> from <code>@a83/orbiter-integration</code>.</li>
+            <li><strong>Security: script-safe JSON-LD.</strong> The static themes wrote the page's own JSON-LD with plain <code>JSON.stringify</code>, so a title containing <code>&lt;/script&gt;</code> could inject script into the published site. All JSON-LD now goes through <code>jsonLd()</code> in core, which escapes <code>&lt;</code>. Update admin to 0.3.122 and publish again.</li>
+            <li><strong>Signal palette and warmer Zen.</strong> Signal (anthracite and signal yellow, Geist Mono) in light and dark; Zen in warm wabi-sabi earth tones.</li>
+            <li><strong>Contrast.</strong> Muted text, accents, gold, jade and red reach WCAG AA (4.5:1) and body text 7:1 in every palette.</li>
+          </ul>
+        </div>
+      </div>
+
       <div class="update-card" id="update-markdown-fields" data-date="2026-11-20">
         <div class="update-date">Nov<br />2026</div>
         <div class="update-dot"></div>
         <div class="update-body">
-          <div class="update-tag">admin@0.3.116 · lander@0.7.9 — Latest</div>
+          <div class="update-tag">admin@0.3.116 · lander@0.7.9</div>
           <div class="update-title">Markdown text fields</div>
           <ul class="update-items">
             <li><strong>Rich text as an extra field is Markdown now.</strong> A <code>richtext</code> field that is not the main body used to be a bare textarea (people saw raw HTML). It now has a small toolbar (bold, italic, highlight, heading, list, link) and a preview toggle, and sits below the body so the writing stays together. Facts like dates and places stay in the Details card above.</li>

@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { openPod } from '@a83/orbiter-core';
+import { openPod, validJsonLd } from '@a83/orbiter-core';
 import { sendNotification } from '../email.js';
 import { requireCollectionAccess, canPublish } from '../middleware/auth.js';
 import { fireHooks } from '../webhooks.js';
@@ -142,6 +142,7 @@ function validateFields(schema, data) {
     const lbl = field.label || key;
     if (field.required && isEmpty) { errors.push(`${lbl}: required`); continue; }
     if (isEmpty) continue;
+    if (field.type === 'jsonld') { const e = validJsonLd(val); if (e) errors.push(`${lbl}: ${e}`); continue; }
     const strVal = String(val);
     if (field.min != null) {
       const min = Number(field.min);

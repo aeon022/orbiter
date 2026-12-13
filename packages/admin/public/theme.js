@@ -1,6 +1,6 @@
 /**
  * Orbiter theme engine — runs inline in <head> before first paint.
- * Manages: palette (space/zen/catppuccin/amber/paper) × scheme (dark/light/auto).
+ * Manages: palette (space/signal/zen/catppuccin/amber/paper …) × scheme (dark/light/auto).
  */
 
 // ── Console easter egg ──────────────────────────────────────────────
@@ -36,7 +36,7 @@ window.orbEsc = function (s) {
   if (font === 'sans' || font === 'mono') root.setAttribute('data-font', font);
   // UI faces: IBM Plex Sans/Mono (default), JetBrains Mono (Terminal/Catppuccin); pages still preload Noto Serif JP for Zen
   var fl = document.createElement('link');
-  fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap';
+  fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&family=Geist+Mono:wght@300;400;500;600&display=swap';
   document.head.appendChild(fl);
 
   // Custom colors: accent / background / text (+ derived surfaces) override the theme via inline custom properties
