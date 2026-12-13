@@ -11,7 +11,7 @@
   "dependencies": {
     "@a83/orbiter-core": "*",
     "@a83/orbiter-integration": "*",
-    "@astrojs/node": "^11.1.6",
+    "@astrojs/node": "^11.2.0",
     "astro": "^7.3.5"
   }
 }

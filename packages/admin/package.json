@@ -1,6 +1,6 @@
 {
   "name": "@a83/orbiter-admin",
-  "version": "0.3.122",
+  "version": "0.3.123",
   "description": "Standalone admin server for Orbiter CMS",
   "type": "module",
   "main": "./src/server.js",
@@ -13,7 +13,7 @@
     "prepublishOnly": "node ../../scripts/check-published-version.mjs"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0"
   },
   "keywords": [
     "astro",
@@ -30,16 +30,16 @@
     "directory": "packages/admin"
   },
   "dependencies": {
-    "@a83/orbiter-core": "^0.3.23",
-    "@hono/node-server": "^2.1.6",
-    "@noble/secp256k1": "^3.2.0",
+    "@a83/orbiter-core": "^0.3.24",
+    "@hono/node-server": "^2.1.11",
+    "@noble/secp256k1": "^3.3.0",
     "zip-stream": "^7.0.5",
     "basic-ftp": "^6.2.6",
     "fast-xml-parser": "^5.12.0",
     "hono": "^4.13.18",
-    "marked": "^15.0.0",
-    "nodemailer": "^10.1.4",
-    "sharp": "^0.35.5",
-    "turndown": "^7.2.0"
+    "marked": "^18.4.0",
+    "nodemailer": "^10.6.6",
+    "sharp": "^0.35.6",
+    "turndown": "^7.2.5"
   }
 }

@@ -1,8 +1,22 @@
+      <div class="update-card" id="update-deps-node22" data-date="2026-12-13">
+        <div class="update-date">Dec<br />2026</div>
+        <div class="update-dot"></div>
+        <div class="update-body">
+          <div class="update-tag">admin@0.3.123 · core@0.3.24 · integration@0.3.25 · mcp@0.1.7 — Latest</div>
+          <div class="update-title">Node 22, current dependencies</div>
+          <ul class="update-items">
+            <li><strong>Node 22 or newer.</strong> core moves to better-sqlite3 13, which needs Node 22 (Node 20 reached end of life in April 2026). It ships prebuilt Node-API binaries, so installs no longer compile SQLite and the same build runs in Node and Electron.</li>
+            <li><strong>Updates.</strong> marked 18 for Markdown in the static publish, Hono, nodemailer, sharp, turndown, the S3 client and the MCP SDK; the desktop app runs on Electron 45.</li>
+            <li><strong>Security.</strong> css-what 8.1 for the astro → svgo chain. What npm audit still reports is electron-builder's build-time tooling, which never ships to sites.</li>
+          </ul>
+        </div>
+      </div>
+
       <div class="update-card" id="update-jsonld" data-date="2026-12-13">
         <div class="update-date">Dec<br />2026</div>
         <div class="update-dot"></div>
         <div class="update-body">
-          <div class="update-tag">admin@0.3.122 · core@0.3.23 · integration@0.3.24 — Latest</div>
+          <div class="update-tag">admin@0.3.122 · core@0.3.23 · integration@0.3.24</div>
           <div class="update-title">Structured data (JSON-LD) and new palettes</div>
           <ul class="update-items">
             <li><strong>Structured data field.</strong> A new field type <code>jsonld</code> gives an entry schema.org data for rich search results: pick Event, FAQ, Article, Recipe or Product, fill a short form, and see the JSON-LD live. The static publish writes it into the page's <code>&lt;head&gt;</code>; in Astro pages, render it with <code>jsonLd()</code> from <code>@a83/orbiter-integration</code>.</li>
