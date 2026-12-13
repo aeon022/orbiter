@@ -2,7 +2,7 @@
   "name": "orbiter",
   "version": "0.0.1",
   "private": true,
-  "description": "Orbiter \u2014 Portable single-file CMS for Astro",
+  "description": "Orbiter — Portable single-file CMS for Astro",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -38,7 +38,8 @@
       "minimatch": "$minimatch"
     },
     "tar": "$tar",
-    "cross-spawn": "$cross-spawn"
+    "cross-spawn": "$cross-spawn",
+    "css-what": "^8.1.0"
   },
   "devDependencies": {
     "cross-spawn": "7.1.2",
