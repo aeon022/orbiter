@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths:
+      - 'package.json'
+      - 'apps/desktop/package.json'
       - 'packages/**'
       - 'apps/landing/**'
       - 'tests/**'
@@ -11,6 +13,8 @@ on:
       - '.github/workflows/smoke-tests.yml'
   pull_request:
     paths:
+      - 'package.json'
+      - 'apps/desktop/package.json'
       - 'packages/**'
       - 'apps/landing/**'
       - 'tests/**'
@@ -25,6 +29,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  full-install:
+    # The other jobs install single workspaces and get npm's own node-gyp; the desktop release runs a
+    # full npm ci on a fresh machine (no cached Node headers). This catches lockfile/node-gyp breakage.
+    name: Full npm ci (as the release does)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: package-lock.json
+      - name: npm ci (all workspaces)
+        run: npm ci
+
   unit:
     name: Unit tests
     runs-on: ubuntu-latest
