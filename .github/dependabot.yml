@@ -6,6 +6,8 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # keep ranges that already allow the new version (e.g. peer astro >=6), only move the lockfile
+    versioning-strategy: increase-if-necessary
     groups:
       minor-and-patch:
         update-types: [minor, patch]
