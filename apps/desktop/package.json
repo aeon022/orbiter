@@ -30,7 +30,7 @@
   "build": {
     "appId": "sh.orbiter.desktop",
     "productName": "Orbiter",
-    "electronVersion": "45.6.1",
+    "electronVersion": "45.7.0",
     "publish": {
       "provider": "github",
       "owner": "aeon022",
