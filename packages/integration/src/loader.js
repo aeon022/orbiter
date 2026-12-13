@@ -245,7 +245,8 @@ export function orbiterSchema(podPath, collectionId) {
         shape[key] = z.array(z.array(z.string())).optional();
         break;
       case 'jsonld':
-        shape[key] = z.record(z.string(), z.unknown()).optional();
+        // the editor stores '' when no type is picked: treat anything but an object as absent, not as a build error
+        shape[key] = z.preprocess(v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : undefined, z.record(z.string(), z.unknown()).optional());
         break;
       case 'select':
         if (field.options?.length) {
