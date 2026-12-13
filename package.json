@@ -39,11 +39,13 @@
     },
     "tar": "$tar",
     "cross-spawn": "$cross-spawn",
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "node-gyp": "$node-gyp"
   },
   "devDependencies": {
     "cross-spawn": "7.1.2",
     "minimatch": "11.0.12",
+    "node-gyp": "13.2.0",
     "tar": "8.1.7",
     "ws": "8.23.2"
   }
