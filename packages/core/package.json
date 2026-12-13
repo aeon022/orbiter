@@ -1,6 +1,6 @@
 {
   "name": "@a83/orbiter-core",
-  "version": "0.3.23",
+  "version": "0.3.24",
   "description": "SQLite persistence layer for Orbiter CMS — the .pod file engine",
   "type": "module",
   "main": "./src/index.js",
@@ -16,7 +16,7 @@
     "prepublishOnly": "node ../../scripts/check-published-version.mjs"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0"
   },
   "keywords": [
     "astro",
@@ -35,7 +35,7 @@
   },
   "homepage": "https://github.com/aeon022/orbiter#readme",
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1048.0",
-    "better-sqlite3": "^12.11.1"
+    "@aws-sdk/client-s3": "^3.1188.0",
+    "better-sqlite3": "^13.2.0"
   }
 }
