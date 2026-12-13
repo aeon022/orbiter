@@ -43,7 +43,7 @@
     "node-gyp": "$node-gyp"
   },
   "devDependencies": {
-    "cross-spawn": "7.1.2",
+    "cross-spawn": "8.0.0",
     "minimatch": "11.0.12",
     "node-gyp": "13.2.0",
     "tar": "8.1.7",
