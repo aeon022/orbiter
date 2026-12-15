@@ -107,6 +107,12 @@ const buildDate = new Date().toLocaleDateString('de-AT', {
     }
   }
 
+  /* Narrow phones (e.g. iPhone Duo folded, 382 px): command on its own row, hash and build below */
+  @media (max-width: 767px) {
+    .ab83-meta { grid-template-columns: auto auto; justify-content: start; }
+    .ab83-cmd { grid-column: 1 / -1; }
+    .ab83-kv { justify-content: flex-start; }
+  }
   .ab83-cmd {
     display: flex;
     align-items: center;
