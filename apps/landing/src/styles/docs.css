@@ -283,6 +283,13 @@ body {
 }
 
 .prose td code { font-size: 0.78em; }
+
+/* narrow screens: wide tables scroll inside themselves, not the whole page sideways */
+@media (max-width: 720px) {
+  .prose table { display: block; max-width: 100%; overflow-x: auto; }
+  .prose td code { white-space: normal; overflow-wrap: anywhere; }
+  .prose th, .prose td { padding-left: 8px; padding-right: 8px; }
+}
 .prose tr:last-child td { border-bottom: none; }
 
 /* ── Callout ───────────────────────────────────────────────────────────────── */
