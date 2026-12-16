@@ -46,7 +46,8 @@ body {
   margin: 0 auto;
   padding: 0 40px;
   position: relative;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden turns body into its own sideways-scrollable box (iOS swipes it) */
+  overflow-x: clip;
 }
 
 a { color: var(--accent); text-decoration: none; }
@@ -2845,4 +2846,7 @@ html.is-leaving body {
 @media (max-width: 1100px) {
   nav .nav-links { display: none; }
   .nav-hamburger { display: flex; }
+  .mobile-menu   { display: flex; }
 }
+/* open menu wins over the cookie notice */
+body:has(.mobile-menu.is-open) #cookie-banner { display: none; }
