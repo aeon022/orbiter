@@ -12,7 +12,7 @@
   .sp-trigger:hover{color:#e8e8f6;border-color:rgba(139,124,248,.5)}
   .sp-trigger kbd{font:inherit;font-size:10px;border:1px solid rgba(255,255,255,.14);border-radius:4px;padding:0 5px;color:#a9a9c6}
   @media (max-width:700px){.sp-trigger kbd{display:none}}
-  #sp-dialog{margin:10vh auto auto;padding:0;width:min(640px,calc(100vw - 24px));max-height:78vh;border:1px solid rgba(139,124,248,.4);border-radius:16px;background:rgba(9,9,20,.97);color:#d6d6ea;box-shadow:0 28px 90px rgba(0,0,0,.65);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+  #sp-dialog{margin:10vh auto auto;padding:0;width:min(640px,calc(100vw - 24px));max-height:78vh;border:1px solid rgba(139,124,248,.4);border-radius:16px;background:rgba(9,9,20,.97);color:#d6d6ea;box-shadow:0 28px 90px rgba(0,0,0,.65);font-family:Geist,system-ui,sans-serif;overflow:hidden}
   #sp-dialog::backdrop{background:rgba(3,3,10,.66);backdrop-filter:blur(4px)}
   #sp-dialog[open]{display:flex;flex-direction:column}
   .sp-box{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.07)}
