@@ -1462,6 +1462,10 @@
       const p = document.getElementById('ai-provider-select')?.value || 'ollama';
       const hint = document.getElementById('ai-hint');
       if (hint) hint.innerHTML = AI_HINTS[p] || '';
+      // A hosted admin calls Ollama from the server, so "localhost" is not the editor's computer
+      if (hint && p === 'ollama' && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+        hint.innerHTML += '<br>This admin runs on a server, so “localhost” means that server. To use the Ollama on your own computer, keep a tunnel open in a terminal: <code style="font-size:10px;background:var(--bg3);padding:1px 5px;border-radius:3px">ssh -N -R 127.0.0.1:11434:127.0.0.1:11434 user@your-server</code>. While it is open, other programs on the server can reach your Ollama too.';
+      }
       const keyRow = document.getElementById('ai-key-row');
       const ollamaRow = document.getElementById('ai-ollama-row');
       if (keyRow) keyRow.style.display = p === 'ollama' ? 'none' : '';
