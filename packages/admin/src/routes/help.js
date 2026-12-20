@@ -12,7 +12,7 @@ const EVERYONE = [
   ['werkzeuge', 'Statistik, Graph und Snippets'], ['konto', 'Konto und Sicherheit'],
 ];
 const ADMINS = [
-  ['sammlungen', 'Sammlungen und Felder'], ['benutzer', 'Benutzer und Rollen'], ['website', 'Die Website aktualisieren'],
+  ['sammlungen', 'Sammlungen und Felder'], ['benutzer', 'Benutzer und Rollen'], ['website', 'Die Website aktualisieren'], ['ki', 'KI-Assistent und eigenes Ollama'],
   ['import', 'Inhalte importieren'], ['einstellungen', 'Einstellungen und Sicherung'],
 ];
 const read = (name) => readFileSync(new URL(`../../guides/${name}.md`, import.meta.url), 'utf8');

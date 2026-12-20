@@ -24,6 +24,7 @@ Der Knopf **Sidebar** öffnet die Seitenleiste.
 - **Planen**: erscheint zum gewählten Zeitpunkt von selbst.
 - **Set expiry**: verschwindet zum gewählten Zeitpunkt wieder.
 - **SEO**: eigener Titel, Beschreibung und Bild für Suchmaschinen und geteilte Links.
+- `⌘S` (Windows: `Strg+S`) speichert, `⌘⇧S` veröffentlicht.
 - Weiter unten steht der **Verlauf**: frühere Fassungen lassen sich wiederherstellen.
 
 Ist in den Einstellungen die Prüfung vor dem Veröffentlichen eingeschaltet, reichen Redakteure nur ein; veröffentlichen dürfen Admins und Prüfer.
