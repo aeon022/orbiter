@@ -36,6 +36,9 @@ Befehle in der Befehlspalette:
 | Beitrag holen | Collection und Beitrag wählen, Notiz entsteht |
 | Beitrag hochschicken | aktive Notiz speichern (neu: als Entwurf) |
 | Neu laden | Serverstand holen, nach Rückfrage die Notiz ersetzen |
+| Alle Beiträge holen | ganze Collection; Notizen mit eigenen Änderungen bleiben unberührt |
+| Zur Prüfung einreichen | Entwurf hochschicken und auf `in_review` setzen |
+| In der Verwaltung öffnen | Beitrag im Browser |
 
 Einstellungen: Server-Adresse, Ordner für Notizen (`Orbiter/`), Standard-Collection.
 
@@ -68,6 +71,22 @@ Text in Markdown.
 - `::video[…]`, `::callout[…]` bleiben unverändert.
 - Alles, was das Plugin nicht kennt, bleibt Zeichen für Zeichen stehen.
 
+## Prüfung vor dem Hochschicken
+
+Warnung mit Liste, die Autorin entscheidet: Bilder ohne Beschreibung, Links auf andere Notizen (die Website zeigt nur den Text), unbekannte Zitierschlüssel.
+
+## Quellen aus Zotero
+
+- Zotero (mit Better BibTeX) exportiert die Bibliothek laufend als CSL-JSON-Datei in den Vault; die Einstellungen nennen diese Datei. Zotero muss beim Schreiben nicht laufen.
+- Zitiert wird wie in Pandoc: `[@basarova2010]`, `[@kunze2016, S. 262]`, mehrere mit `;`.
+- Beim Hochschicken entstehen daraus Kurzbelege nach APA (deutsch) und am Ende eine Liste «Quellen», formatiert mit `citation-js`.
+- Der Schlüssel bleibt in einem HTML-Kommentar neben dem Beleg stehen, damit «Holen» wieder `[@…]` ergibt. Fehlt die Zitierung im Kommentar (jemand hat den Beleg in der Verwaltung geändert), gilt der sichtbare Text.
+- Von Hand geschriebene Belege und Quellenlisten in bestehenden Beiträgen bleiben, wie sie sind.
+
+## Darstellung auf der Website
+
+Fußnoten (`[^1]`) und Formeln (`$…$`, `$$…$$`) rendert die Website selbst, mit `marked-footnote` und `marked-katex-extension`. Das ist eine Änderung je Website (zuerst BrauCampus), nicht im Plugin; sie wird in der Orbiter-Doku beschrieben. Ein Betrag wie «5 $» darf nicht als Formel gelten.
+
 ## Konflikte und Sicherheit
 
 - Vor dem Schreiben wird der Serverstand gelesen. Weicht `updated_at` von `orbiter-stand` ab, wird nichts geschrieben. Die Autorin kann neu laden oder die Serverfassung als zweite Notiz danebenlegen und selbst zusammenführen.
@@ -81,6 +100,7 @@ Text in Markdown.
 `packages/obsidian` im Orbiter-Repo, TypeScript, mit esbuild zu `main.js` gebaut.
 
 - `convert`: Server ↔ Notiz, reine Funktionen ohne Obsidian, mit Tests (inklusive Rundlauf: holen → schicken ergibt denselben Text).
+- `cite`: Zitate und Quellenliste, reine Funktionen mit Tests.
 - `api`: Anmeldung und Aufrufe über Obsidians `requestUrl`.
 - `main`: Befehle, Einstellungen, Dialoge.
 
