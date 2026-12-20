@@ -132,6 +132,12 @@
   const banner = document.getElementById('cookie-banner') as HTMLElement;
   const acceptBtn = document.getElementById('cb-accept') as HTMLButtonElement;
 
+  // lift the back-to-top button above the notice, otherwise the notice swallows its taps
+  const lift = () => document.documentElement.style.setProperty('--cb-lift',
+    banner.classList.contains('visible') ? banner.offsetHeight + 4 + 'px' : '0px');
+  new ResizeObserver(lift).observe(banner);
+  new MutationObserver(lift).observe(banner, { attributes: true, attributeFilter: ['class'] });
+
   function dismiss() {
     banner.classList.remove('visible');
     banner.classList.add('hiding');

@@ -2115,7 +2115,7 @@ html.is-leaving body {
 
 #back-to-top {
   position: fixed;
-  bottom: 32px;
+  bottom: calc(32px + var(--cb-lift, 0px));
   right: 32px;
   width: 42px;
   height: 42px;
@@ -2131,7 +2131,7 @@ html.is-leaving body {
   z-index: 100;
   opacity: 0;
   transform: translateY(12px) scale(.9);
-  transition: opacity .3s, transform .3s, background .2s, color .2s, box-shadow .2s, border-color .2s;
+  transition: opacity .3s, transform .3s, bottom .4s cubic-bezier(.16,1,.3,1), background .2s, color .2s, box-shadow .2s, border-color .2s;
   pointer-events: none;
 }
 

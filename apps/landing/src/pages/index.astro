@@ -1469,7 +1469,7 @@ function smoothScrollTo(targetY: number) {
   function step(now: number) {
     const elapsed  = now - startTime;
     const progress = Math.min(elapsed / duration, 1);
-    window.scrollTo(0, start + distance * easeInOutCubic(progress));
+    window.scrollTo({ top: start + distance * easeInOutCubic(progress), behavior: 'instant' });
     if (progress < 1) { scrollRaf = requestAnimationFrame(step); }
     else { scrollRaf = null; }
   }

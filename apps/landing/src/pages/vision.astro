@@ -1222,7 +1222,7 @@ import { ClientRouter } from 'astro:transitions';
 
 <section class="roadmap-section">
   <div class="dual-label reveal">Roadmap</div>
-  <h2 class="dual-h2 reveal reveal-d1"><span class="counter" data-target="59" style="font-weight:500;color:var(--accent)">0</span> features shipped.<br />Where we're going.</h2>
+  <h2 class="dual-h2 reveal reveal-d1"><span class="counter" data-target="60" style="font-weight:500;color:var(--accent)">0</span> features shipped.<br />Where we're going.</h2>
 
   <div class="rm-controls" id="rm-controls" hidden>
     <div class="rm-progress" aria-live="polite"><span id="rm-progress-label"></span><div class="rm-progress-bar"><div class="rm-progress-fill" id="rm-progress-fill"></div></div></div>
@@ -1485,11 +1485,11 @@ import { ClientRouter } from 'astro:transitions';
     </div>
 
     <div class="rm-item reveal">
-      <div class="rm-dot next">◈</div>
-      <div class="rm-phase">Next · Integrations</div>
+      <div class="rm-dot done">✓</div>
+      <div class="rm-phase">Complete · Integrations</div>
       <div class="rm-title">Obsidian Plugin</div>
-      <div class="rm-desc">Send a note from your vault to Orbiter as a <strong>draft</strong> with one command — frontmatter becomes fields, the slug lives in the note so re-sending updates the same entry. Uses a draft-only API key (it can never publish), limited to the collections and lifetime you choose. Later: pull entries back into the vault as Markdown.</div>
-      <span class="rm-tag next">planned</span>
+      <div class="rm-desc">Pull entries from Orbiter into your vault as Markdown, edit them in Obsidian, send them back — as drafts, with images, notes and to-dos in sync. Install it from the admin's Help area; the same plugin works with Lander.</div>
+      <span class="rm-tag done">shipped</span>
     </div>
 
     <div class="rm-item reveal">
@@ -1553,14 +1553,6 @@ import { ClientRouter } from 'astro:transitions';
       <div class="rm-phase">Future · Automation</div>
       <div class="rm-title">Webhooks &amp; Automations</div>
       <div class="rm-desc">Trigger actions when content is published — Slack notifications, social media posts, newsletter sends. Visual webhook chain builder in Settings.</div>
-      <span class="rm-tag future">planned</span>
-    </div>
-
-    <div class="rm-item reveal">
-      <div class="rm-dot future">◇</div>
-      <div class="rm-phase">Future · Collaboration</div>
-      <div class="rm-title">Live Collaboration</div>
-      <div class="rm-desc">WebSocket-based real-time editing. See who's editing, cursor positions, live changes. Built on the existing entry-locking system.</div>
       <span class="rm-tag future">planned</span>
     </div>
 
