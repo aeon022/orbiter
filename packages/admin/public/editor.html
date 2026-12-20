@@ -2599,6 +2599,8 @@
     }
     // Markdown → blocks, appended to target (the editor itself, or a fragment when pasting)
     function fillBlocks(md, target) {
+      // a heading is its own block even without blank lines around it (as Markdown reads it); not inside code fences
+      md = md.split(/(^```[\s\S]*?^```)/m).map((part, i) => i % 2 ? part : part.replace(/^(#{1,3} .*)$/gm, '\n$1\n')).join('');
       md.split(/\n{2,}/).forEach(chunk=>{
         chunk=chunk.trim(); if (!chunk) return;
         // Raw HTML block (e.g. a PDF viewer <object>, an iframe): kept exactly as written, shown read-only
