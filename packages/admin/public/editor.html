@@ -2338,8 +2338,12 @@
       return `<span class="be-wikilink" contenteditable="false" data-href="${escHtml(href)}" data-wiki="${escHtml(title+'|'+href)}">${escHtml(title)}</span>`;
     }
 
+    // $…$ and $$…$$ (not "5 $ und 10 $"): no Markdown inside, so _ and * are neither read nor escaped there
+    const MATH = /\$\$[\s\S]+?\$\$|\$(?![\s$])(?:\\.|[^$\n<])+?(?<!\s)\$(?!\d)/g;
+
     function inlineMd(text) {
       const esc = [];   // \* \_ … : Backslash-Maskierung (z. B. Künstler\*innen) bleibt als Zeichen stehen
+      text = text.replace(MATH, m => { esc.push(escHtml(m)); return `\x01${esc.length-1}\x01`; });   // formulas stay as written
       text = text.replace(/\\([\\*_`=\[\]])/g, (_,c) => { esc.push(c); return `\x01${esc.length-1}\x01`; });
       const hrefs = [], pdfs = [];   // [text](url) → <a href="url">text</a>; the url is kept out of the bold/italic handling
       text = text.replace(/\[([^\[\]]+)\]\(([^()\s]+)\)/g, (_,t,u) => { if (/^(javascript|data|vbscript):/i.test(u.replace(/[\u0000-\u0020]/g,''))) u = '#'; hrefs.push(u); pdfs.push(/\bpdf\b/i.test(t) || /\.pdf($|[?#])/i.test(u)); return `\x02${hrefs.length-1}\x02${t}\x03`; });
@@ -2358,7 +2362,7 @@
 
     function htmlToMd(html) {
       // Zeichen, die Markdown als Formatierung lesen würde, im Fließtext maskieren (Künstler*innen → Künstler\*innen)
-      html = html.replace(/(<code>[\s\S]*?<\/code>)|(<[^>]+>)|([^<]+)/g, (m, code, tag, t) => t ? t.replace(/([*_])/g, '\\$1') : m);
+      html = html.replace(/(<code>[\s\S]*?<\/code>)|(<[^>]+>)|([^<]+)/g, (m, code, tag, t) => t ? t.split(new RegExp(`(${MATH.source})`)).map((part, i) => i % 2 ? part : part.replace(/([*_])/g, '\\$1')).join('') : m);
       return html
         .replace(/<span[^>]*class="be-wikilink"[^>]*data-wiki="([^"]+)"[^>]*>[\s\S]*?<\/span>/g, (_,w) => `[[${w.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"')}]]`)
         .replace(/<strong>([\s\S]*?)<\/strong>/gi,'**$1**')
