@@ -15,14 +15,17 @@ export function fileName(original: string, id: string, ext: string, taken: Set<s
   return taken.has(name.toLowerCase()) ? `${stem}-${id.slice(0, 8)}.${ext}` : name;
 }
 
+// Lander stores an image in the text as its bare id, Orbiter as /orbiter/media/<id>
+export const canon = (body: string) => body.replace(/\]\(([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\)/g, '](/orbiter/media/$1)');
+
 export function mediaIds(body: string): string[] {
-  const ids = [...body.matchAll(/!\[[^\]]*\]\(\/orbiter\/media\/([\w-]+)\)|^::file\[([^|\]]+)\|/gm)].map((m) => m[1] ?? m[2]);
+  const ids = [...canon(body).matchAll(/!\[[^\]]*\]\(\/orbiter\/media\/([\w-]+)\)|^::file\[([^|\]]+)\|/gm)].map((m) => m[1] ?? m[2]);
   return [...new Set(ids)];
 }
 
 /** name(id) returns the vault file name for a media item, or null to leave the reference as it is. */
 export function toNote(body: string, name: (id: string) => string | null, linked: (file: string) => string = (f) => `../Medien/${f}`): string {
-  return body
+  return canon(body)
     .replace(/\r\n/g, '\n')
     .replace(/^<table\b/gm, '<table data-bare')
     .replace(/^::table\[(<table[^\n]*<\/table>)\]$/gm, '$1')

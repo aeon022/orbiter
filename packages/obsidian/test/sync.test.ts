@@ -73,3 +73,11 @@ test('pulled files carry their Orbiter name, per entry, and are not uploaded aga
   assert.match(w.files.get(w.path)!, /!\[\[Mein_Foto\.jpg\|x\]\]/);
   assert.equal(await push(w.ctx, w.path, opts), 'unchanged');
 });
+
+test('an unchanged note with a bare image id (Lander) writes nothing', async () => {
+  const w = world(); w.entry.data.body = '![](1b4e28ba-2fa1-41d2-883f-0016d3cca427)';
+  w.ctx.api.media = async () => [{ id: '1b4e28ba-2fa1-41d2-883f-0016d3cca427', filename: 'a.png' }];
+  w.ctx.api.download = async () => ({ bytes: new ArrayBuffer(1), type: 'image/png' });
+  await pull(w.ctx, 'posts', 'a');
+  assert.equal(await push(w.ctx, w.path, opts), 'unchanged');
+});

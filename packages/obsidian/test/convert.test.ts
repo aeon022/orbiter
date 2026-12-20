@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toNote, fromNote, mergeData, slugify, warnings, simpleFields, localFiles, fileName } from '../src/convert.ts';
+import { mediaIds, toNote, fromNote, mergeData, slugify, warnings, simpleFields, localFiles, fileName } from '../src/convert.ts';
 
 const name = (id: string) => `orbiter-${id}.jpg`;
 const none = () => null;
@@ -43,4 +43,10 @@ test('slug and warnings', () => {
 test('vault names come from the original file name and stay unique', () => {
   assert.equal(fileName('Ceske Pivo (1).jpeg', '2838', 'jpg', new Set()), 'Ceske_Pivo_1.jpg');
   assert.equal(fileName('a.png', '2838', 'png', new Set(['a.png'])), 'a-2838.png');
+});
+
+test('a bare media id (Lander) is an image reference too', () => {
+  const id = '1b4e28ba-2fa1-41d2-883f-0016d3cca427';
+  assert.deepEqual(mediaIds(`![A](${id})`), [id]);
+  assert.equal(toNote(`![A](${id})`, () => 'a.png'), '![[a.png|A]]');
 });

@@ -1,6 +1,6 @@
 // Pull and push. Everything that touches the vault goes through the Vault interface.
 import type { Orbiter } from './api.ts';
-import { toNote, fromNote, mediaIds, localFiles, simpleFields, mergeData, slugify, warnings, fileName, type Data, type Schema } from './convert.ts';
+import { canon, toNote, fromNote, mediaIds, localFiles, simpleFields, mergeData, slugify, warnings, fileName, type Data, type Schema } from './convert.ts';
 import { cite, uncite, type CslItem } from './cite.ts';
 
 export type Vault = {
@@ -111,6 +111,7 @@ export async function push(ctx: Ctx, path: string, opts: { collection: string; s
   if (!slug) throw new Error('Aus dem Titel lässt sich keine Adresse bilden.');
 
   const remote = isNew ? null : await ctx.api.entry(col, slug);
+  if (typeof remote?.data.body === 'string') remote.data.body = canon(remote.data.body);
   if (remote && remote.updated_at !== String(props['orbiter-stand'])) {
     throw new Error('Der Beitrag wurde inzwischen am Server geändert. Nichts geschrieben. Bitte neu laden oder die Serverfassung daneben holen.');
   }
