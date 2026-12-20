@@ -3,8 +3,33 @@ import { getCookie } from 'hono/cookie';
 import { createHash } from 'node:crypto';
 import { USERNAME_RE, USERNAME_MSG } from './users.js';
 import { openPod, verifyPassword, hashPassword, generateTotpSecret, verifyTotp, totpUri, generateRecoveryCodes, hashRecoveryCode } from '@a83/orbiter-core';
+import { PROVIDERS, readUserAi, writeUserAi } from '../ai-config.js';
 
 export const accountRoutes = new Hono();
+
+// GET/PUT /api/account/ai — the user's own AI service; the key is write-only
+accountRoutes.get('/ai', (c) => {
+  const db = openPod(c.get('podPath'));
+  const own = readUserAi(db, c.get('user').id);
+  db.close();
+  return c.json({ provider: own?.provider ?? '', model: own?.model ?? '', hasKey: !!own?.apiKey });
+});
+
+accountRoutes.put('/ai', async (c) => {
+  const { provider = '', model = '', apiKey = '' } = await c.req.json();
+  if (provider && !PROVIDERS.includes(provider)) return c.json({ error: 'Unknown provider' }, 400);
+  // the model name ends up in a provider URL
+  if (!/^[\w.:\/-]{0,100}$/.test(model) || model.includes('..')) return c.json({ error: 'Invalid model name' }, 400);
+  if (typeof apiKey !== 'string' || apiKey.length > 500) return c.json({ error: 'Invalid API key' }, 400);
+  const db = openPod(c.get('podPath'));
+  const id = c.get('user').id;
+  const old = readUserAi(db, id);
+  // an empty key field keeps the saved key, but never carries it to another provider
+  const keep = old?.provider === provider ? old.apiKey : '';
+  writeUserAi(db, id, provider ? { provider, model, apiKey: apiKey.trim() || keep || '' } : null);
+  db.close();
+  return c.json({ ok: true });
+});
 
 // PUT /api/account/password
 accountRoutes.put('/password', async (c) => {

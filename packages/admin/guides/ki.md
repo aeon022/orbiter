@@ -1,4 +1,6 @@
-Im Editor helfen die Knöpfe **AI**, **Suggest** und **Translate** beim Formulieren, bei Vorschlägen und beim Übersetzen. Eingerichtet wird das einmal unter **Setup → AI Assistant** und gilt dann für alle Benutzer.
+Im Editor helfen die Knöpfe **AI**, **Suggest** und **Translate** beim Formulieren, bei Vorschlägen und beim Übersetzen. Die Einstellung für alle steht unter **Setup → KI-Assistent**.
+
+Wer etwas anderes möchte, trägt im **Konto** unter «Mein KI-Assistent» einen eigenen Anbieter, ein Modell und den eigenen API-Schlüssel ein. Das gilt nur für dieses Konto. Der Schlüssel wird in der Verwaltung nicht angezeigt; wer Zugriff auf die Datenbank selbst hat, kann ihn aber lesen, sofern am Server keine Verschlüsselung (`ORBITER_SECRET`) eingerichtet ist.
 
 ![Die Einstellungen des KI-Assistenten](/guides/admin/ki.webp)
 

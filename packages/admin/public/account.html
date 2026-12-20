@@ -208,6 +208,42 @@
           </div>
         </div>
 
+        <!-- Own AI service -->
+        <div id="banner-ai" class="banner"></div>
+        <div class="settings-group">
+          <div class="group-header">My AI assistant</div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Provider</div>
+              <div class="setting-desc">Used for AI, Suggest and Translate while you are signed in.</div>
+            </div>
+            <select class="input" id="ai-provider">
+              <option value="">Site setting</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="anthropic">Anthropic (Claude)</option>
+              <option value="openai">OpenAI (GPT)</option>
+              <option value="ollama">Ollama</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Model</div>
+              <div class="setting-desc">Leave empty for default</div>
+            </div>
+            <input class="input" id="ai-model" type="text" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">API key</div>
+              <div class="setting-desc">Yours, not shown to others. Leave empty to keep the saved one. Ollama needs none.</div>
+            </div>
+            <input class="input" id="ai-key" type="password" autocomplete="new-password" />
+          </div>
+          <div class="save-row">
+            <button class="btn-save" id="save-ai-btn">Save AI settings</button>
+          </div>
+        </div>
+
         <!-- Two-factor authentication -->
         <div id="banner-2fa" class="banner"></div>
         <div class="settings-group">
@@ -331,6 +367,19 @@
       el.style.display = 'flex';
       setTimeout(() => el.style.display = 'none', 3500);
     }
+
+    const aiEl = (id) => document.getElementById(id);
+    const loadAi = () => fetch('/api/account/ai', { credentials: 'include' }).then(r => r.json()).then(a => {
+      aiEl('ai-provider').value = a.provider; aiEl('ai-model').value = a.model;
+      aiEl('ai-key').value = ''; aiEl('ai-key').placeholder = a.hasKey ? '••••••••' : '';
+    }).catch(() => {});
+    loadAi();
+    aiEl('save-ai-btn').addEventListener('click', async () => {
+      const res = await fetch('/api/account/ai', { method: 'PUT', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: aiEl('ai-provider').value, model: aiEl('ai-model').value.trim(), apiKey: aiEl('ai-key').value }) });
+      showBanner('banner-ai', res.ok, res.ok ? 'AI settings saved.' : (await res.json()).error);
+      if (res.ok) loadAi();
+    });
 
     document.getElementById('save-username-btn').addEventListener('click', async () => {
       const newUsername    = document.getElementById('new-username').value.trim();

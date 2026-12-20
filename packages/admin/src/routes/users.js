@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { openPod, hashPassword } from '@a83/orbiter-core';
+import { writeUserAi } from '../ai-config.js';
 import { randomUUID } from 'node:crypto';
 import { getCookie } from 'hono/cookie';
 import { requireAdmin } from '../middleware/auth.js';
@@ -108,6 +109,7 @@ userRoutes.delete('/:id', (c) => {
   }
   const db = openPod(c.get('podPath'));
   db.deleteUser(c.req.param('id'));
+  writeUserAi(db, c.req.param('id'), null);
   db.close();
   return c.json({ ok: true });
 });

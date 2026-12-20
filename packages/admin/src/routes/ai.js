@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { openPod } from '@a83/orbiter-core';
+import { aiConfig } from '../ai-config.js';
 import { userCanAccessCollection, allowedCollectionIds } from '../middleware/auth.js';
 
 export const aiRoutes = new Hono();
@@ -10,12 +11,7 @@ aiRoutes.post('/generate', async (c) => {
   if (!prompt?.trim()) return c.json({ error: 'prompt required' }, 400);
 
   const db = openPod(c.get('podPath'));
-  const provider = db.getMeta('ai.provider') || 'ollama';
-  const DEFAULT_MODELS = { ollama: 'llama3.2', anthropic: 'claude-sonnet-4-20250514', openai: 'gpt-4o-mini', gemini: 'gemini-2.5-flash' };
-  const rawModel = db.getMeta('ai.model') || '';
-  const model = rawModel || DEFAULT_MODELS[provider] || DEFAULT_MODELS.gemini;
-  const apiKey   = db.getMeta('ai.api_key') || '';
-  const ollamaUrl = db.getMeta('ai.ollama_url') || 'http://localhost:11434';
+  const { provider, model, apiKey, ollamaUrl } = aiConfig(db, c.get('user'));
   db.close();
 
   const systemPrompt = 'You are a helpful writing assistant for a CMS. Respond with just the text — no explanations, no markdown fences, no preamble. Match the language of the input.';
@@ -126,14 +122,9 @@ aiRoutes.post('/suggest', async (c) => {
   const schema = col?.schema ? JSON.parse(col.schema) : {};
 
   if (type === 'tags') {
-    const provider = db.getMeta('ai.provider') || 'ollama';
-    const rawModel = db.getMeta('ai.model') || '';
-    const apiKey = db.getMeta('ai.api_key') || '';
-    const ollamaUrl = db.getMeta('ai.ollama_url') || 'http://localhost:11434';
+    const { provider, model, apiKey, ollamaUrl } = aiConfig(db, c.get('user'));
     db.close();
 
-    const DEFAULT_MODELS = { ollama: 'llama3.2', anthropic: 'claude-sonnet-4-20250514', openai: 'gpt-4o-mini', gemini: 'gemini-2.5-flash' };
-    const model = rawModel || DEFAULT_MODELS[provider] || DEFAULT_MODELS.gemini;
     const content = `Title: ${d.title || slug}\n\n${(d.body || d.excerpt || '').slice(0, 1500)}`;
     const prompt = `Extract 3-6 relevant keywords from this content. Return ONLY comma-separated lowercase keywords, nothing else.\n\n${content}`;
 
@@ -149,13 +140,13 @@ aiRoutes.post('/suggest', async (c) => {
     const entries = db.getEntries(collection, { status: 'published' });
     db.close();
     const myWords = new Set(
-      `${d.title || ''} ${(d.keywords || []).join(' ')} ${d.excerpt || ''}`.toLowerCase().split(/\W+/).filter(w => w.length > 3)
+      `${d.title || ''} ${[d.keywords || []].flat().join(' ')} ${d.excerpt || ''}`.toLowerCase().split(/\W+/).filter(w => w.length > 3)
     );
     const related = entries
       .filter(e => e.slug !== slug)
       .map(e => {
         const ed = e.data;
-        const words = `${ed.title || ''} ${(ed.keywords || []).join(' ')} ${ed.excerpt || ''}`.toLowerCase().split(/\W+/).filter(w => w.length > 3);
+        const words = `${ed.title || ''} ${[ed.keywords || []].flat().join(' ')} ${ed.excerpt || ''}`.toLowerCase().split(/\W+/).filter(w => w.length > 3);
         const overlap = words.filter(w => myWords.has(w)).length;
         return { slug: e.slug, title: ed.title || e.slug, score: overlap };
       })
@@ -166,14 +157,9 @@ aiRoutes.post('/suggest', async (c) => {
     return c.json({ suggestions: [{ type: 'related', entries: related }] });
 
   } else if (type === 'missing') {
-    const provider = db.getMeta('ai.provider') || 'ollama';
-    const rawModel = db.getMeta('ai.model') || '';
-    const apiKey = db.getMeta('ai.api_key') || '';
-    const ollamaUrl = db.getMeta('ai.ollama_url') || 'http://localhost:11434';
+    const { provider, model, apiKey, ollamaUrl } = aiConfig(db, c.get('user'));
     db.close();
 
-    const DEFAULT_MODELS = { ollama: 'llama3.2', anthropic: 'claude-sonnet-4-20250514', openai: 'gpt-4o-mini', gemini: 'gemini-2.5-flash' };
-    const model = rawModel || DEFAULT_MODELS[provider] || DEFAULT_MODELS.gemini;
     const importantFields = ['summaryMachine', 'excerpt', 'keywords', 'hypothesis', 'findings'];
     const missing = importantFields.filter(f => schema[f] && !d[f]?.length);
     const fills = [];
@@ -250,11 +236,7 @@ aiRoutes.post('/translate', async (c) => {
   if (!Object.keys(fields).length) { db.close(); return c.json({ error: 'Nothing to translate in this entry' }, 422); }
   if (total > MAX_CHARS) { db.close(); return c.json({ error: `Entry is too long to translate in one go (${total} > ${MAX_CHARS} characters)` }, 413); }
 
-  const provider  = db.getMeta('ai.provider') || 'ollama';
-  const DEFAULTS  = { ollama: 'llama3.2', anthropic: 'claude-sonnet-4-20250514', openai: 'gpt-4o-mini', gemini: 'gemini-2.5-flash' };
-  const model     = db.getMeta('ai.model') || DEFAULTS[provider] || DEFAULTS.gemini;
-  const apiKey    = db.getMeta('ai.api_key') || '';
-  const ollamaUrl = db.getMeta('ai.ollama_url') || 'http://localhost:11434';
+  const { provider, model, apiKey, ollamaUrl } = aiConfig(db, c.get('user'));
   db.close();
 
   const prompt = `Translate the string values of this JSON object into the language with code "${to}"${from ? ` (source language code: "${from}")` : ''}.
@@ -303,14 +285,9 @@ aiRoutes.post('/suggest-all', async (c) => {
   const col = db.getCollection(collection);
   const schema = col?.schema ? (typeof col.schema === 'string' ? JSON.parse(col.schema) : col.schema) : {};
 
-  const provider = db.getMeta('ai.provider') || 'ollama';
-  const rawModel = db.getMeta('ai.model') || '';
-  const apiKey = db.getMeta('ai.api_key') || '';
-  const ollamaUrl = db.getMeta('ai.ollama_url') || 'http://localhost:11434';
+  const { provider, model, apiKey, ollamaUrl } = aiConfig(db, c.get('user'));
   const hasAI = !!(provider === 'ollama' || apiKey);
 
-  const DEFAULT_MODELS = { ollama: 'llama3.2', anthropic: 'claude-sonnet-4-20250514', openai: 'gpt-4o-mini', gemini: 'gemini-2.5-flash' };
-  const model = rawModel || DEFAULT_MODELS[provider] || DEFAULT_MODELS.gemini;
   const content = `Title: ${d.title || d.name || slug}\n\n${(d.body || d.excerpt || '').slice(0, 1500)}`;
 
   const result = { tags: null, related: null, fills: null, seo: null, prompts: null, quality: null };
@@ -334,7 +311,7 @@ aiRoutes.post('/suggest-all', async (c) => {
 
   // ── Related entries (cross-collection, no AI) ─────────────
   const myWords = new Set(
-    `${d.title || d.name || ''} ${(d.keywords || d.tags || []).join(' ')} ${d.excerpt || ''}`.toLowerCase().split(/\W+/).filter(w => w.length > 3)
+    `${d.title || d.name || ''} ${[d.keywords || d.tags || []].flat().join(' ')} ${d.excerpt || ''}`.toLowerCase().split(/\W+/).filter(w => w.length > 3)
   );
   if (myWords.size > 0) {
     const allowed = allowedCollectionIds(db, c.get('user'));
@@ -345,7 +322,7 @@ aiRoutes.post('/suggest-all', async (c) => {
       for (const e of entries) {
         if (e.slug === slug && rc.id === collection) continue;
         const ed = e.data;
-        const words = `${ed.title || ed.name || ''} ${(ed.keywords || ed.tags || []).join(' ')} ${ed.excerpt || ''}`.toLowerCase().split(/\W+/).filter(w => w.length > 3);
+        const words = `${ed.title || ed.name || ''} ${[ed.keywords || ed.tags || []].flat().join(' ')} ${ed.excerpt || ''}`.toLowerCase().split(/\W+/).filter(w => w.length > 3);
         const overlap = words.filter(w => myWords.has(w)).length;
         if (overlap > 0) related.push({ slug: e.slug, title: ed.title || ed.name || e.slug, collection: rc.id, collectionLabel: rc.label, score: overlap });
       }

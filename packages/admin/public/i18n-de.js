@@ -15,6 +15,11 @@ window.ORB_DE = {
   'Set up now': 'Jetzt einrichten', 'Remind me in 7 days': 'In 7 Tagen erinnern',
   'Security alerts': 'Sicherheitsalarm', 'Send email when an address is locked out after repeated failed sign-ins': 'E-Mail senden, wenn eine Adresse nach wiederholten Fehlversuchen gesperrt wird',
   'Help area': 'Hilfe-Bereich', 'Show Help with the guides in the dock and navigation.': 'Hilfe mit den Anleitungen im Dock und in der Navigation zeigen.',
+  // own AI service (account page)
+  'Leave empty for default': 'Leer lassen für den Standard', 'API key': 'API-Schlüssel',
+  'My AI assistant': 'Mein KI-Assistent', 'Used for AI, Suggest and Translate while you are signed in.': 'Wird für AI, Suggest und Translate verwendet, wenn du angemeldet bist.',
+  'Site setting': 'Einstellung der Website', 'Yours, not shown to others. Leave empty to keep the saved one. Ollama needs none.': 'Dein eigener, für andere nicht sichtbar. Leer lassen, um den gespeicherten zu behalten. Ollama braucht keinen.',
+  'Save AI settings': 'KI-Einstellungen speichern', 'AI settings saved.': 'KI-Einstellungen gespeichert.',
   // Obsidian download (account page)
   'Offer the Obsidian plugin for download on the account page and show its guide under Help.': 'Das Obsidian-Plugin auf der Account-Seite zum Laden anbieten und die Anleitung unter Hilfe zeigen.',
   'Ready-made vault': 'Fertiger Vault', 'Plugin only': 'Nur das Plugin', 'Download vault': 'Vault laden', 'Download plugin': 'Plugin laden',
