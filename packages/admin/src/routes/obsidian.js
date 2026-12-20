@@ -26,50 +26,29 @@ async function zip(files) {
 
 const send = (c, name, body) => c.body(body, 200, { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="${name}"` });
 
-const guide = (server) => `# Orbiter in Obsidian
+// The address the browser used; behind a TLS proxy the request itself looks like plain http.
+const serverUrl = (c) => {
+  const host = c.req.header('host') ?? new URL(c.req.url).host;
+  return `${/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? 'http' : 'https'}://${host}`;
+};
 
-Dieser Vault ist für ${server} eingerichtet.
+/** The guide with this server's address filled in. */
+export const guide = (c) => readFileSync(new URL('../../guides/obsidian.md', import.meta.url), 'utf8').replace('{{server}}', serverUrl(c));
+export const obsidianEnabled = (db) => db.getMeta('obsidian.enabled') !== '0';
 
-## Einmalig
-
-1. Obsidian öffnen, unten links auf den Vault-Namen → «Vaults verwalten» → «Ordner als Vault öffnen» → diesen Ordner wählen.
-2. Die Frage mit «Dem Autor vertrauen und Plugins aktivieren» bestätigen.
-3. Cmd+P (Windows: Strg+P) → «Orbiter: Anmelden», mit demselben Konto wie in der Verwaltung.
-
-## Arbeiten
-
-Alle Befehle über Cmd+P, sie beginnen mit «Orbiter:».
-
-- **Beitrag holen** / **Alle Beiträge holen**: Notizen landen unter \`Orbiter/\`, Bilder unter \`Orbiter/Medien/<Beitrag>/\`.
-- **Beitrag hochschicken**: speichert. Ohne Änderung passiert nichts.
-- **Neuer Beitrag**: eine Notiz schreiben, oben als Eigenschaft \`title\` setzen, hochschicken. Er wird als Entwurf angelegt.
-- **Zur Prüfung einreichen**: veröffentlicht wird in der Verwaltung.
-- **Notizen und To-dos abgleichen**: die Notizen und To-dos der Verwaltung, als \`Orbiter/Notizen.md\` und \`Orbiter/To-dos.md\`. Sie sind für alle Benutzer dieselben.
-- Wurde ein Beitrag inzwischen am Server geändert, wird nichts überschrieben: **Serverfassung daneben holen** oder **Neu laden**.
-
-Änderungen an veröffentlichten Beiträgen sind nach einer Rückfrage sofort öffentlich.
-
-## Zitieren mit Zotero
-
-1. In Zotero das Add-on «Better BibTeX» installieren.
-2. Bibliothek exportieren als «Better CSL JSON», «Keep updated» anhaken, als \`Literatur.json\` in diesen Ordner speichern.
-3. Im Text \`[@schluessel]\`, \`[@schluessel, S. 12]\` oder \`[@a; @b]\` schreiben.
-
-Fußnoten (\`[^1]\`) und Formeln (\`$…$\`) können direkt geschrieben werden, wenn die Website sie darstellt.
-
-## Vorsicht
-
-Die Anmeldung wird in diesem Ordner gespeichert. Den Vault nicht weitergeben, solange du angemeldet bist.
-`;
+obsidianRoutes.use('*', async (c, next) => {
+  const db = openPod(c.get('podPath'));
+  const on = obsidianEnabled(db);
+  db.close();
+  return on ? next() : c.json({ error: 'Obsidian is turned off in the settings' }, 404);
+});
 
 // GET /api/obsidian/plugin.zip → unzip into <vault>/.obsidian/plugins/ (also the way to update)
 obsidianRoutes.get('/plugin.zip', async (c) => send(c, 'orbiter-obsidian-plugin.zip', await zip(PLUGIN_FILES.map((f) => [`orbiter/${f}`, plugin(f)]))));
 
 // GET /api/obsidian/vault.zip
 obsidianRoutes.get('/vault.zip', async (c) => {
-  // the address the browser used; behind a TLS proxy the request itself looks like plain http
-  const host = c.req.header('host') ?? new URL(c.req.url).host;
-  const server = `${/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? 'http' : 'https'}://${host}`;
+  const server = serverUrl(c);
   const db = openPod(c.get('podPath'));
   const collections = db.getCollections().map((col) => col.id);
   db.close();
@@ -79,7 +58,7 @@ obsidianRoutes.get('/vault.zip', async (c) => {
     ...PLUGIN_FILES.map((f) => [`${dir}/.obsidian/plugins/orbiter/${f}`, plugin(f)]),
     [`${dir}/.obsidian/plugins/orbiter/data.json`, JSON.stringify(settings, null, 2)],
     [`${dir}/.obsidian/community-plugins.json`, '["orbiter"]'],
-    [`${dir}/Anleitung.md`, guide(server)],
+    [`${dir}/Anleitung.md`, `# Orbiter in Obsidian\n\n${guide(c).replace(/^ *!\[.*\n\n/gm, '')}`],
     [`${dir}/Literatur.json`, '[]'],
   ]));
 });

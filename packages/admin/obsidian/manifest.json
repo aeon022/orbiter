@@ -1,9 +1,0 @@
-{
-  "id": "orbiter",
-  "name": "Orbiter",
-  "version": "0.1.0",
-  "minAppVersion": "1.5.0",
-  "description": "Orbiter-Beiträge holen, bearbeiten und hochschicken, mit Bildern, Tabellen und Zotero-Zitaten.",
-  "author": "abteilung83",
-  "isDesktopOnly": true
-}

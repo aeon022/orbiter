@@ -35,7 +35,11 @@ const hash = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h
 
 const base = (path: string) => path.split('/').pop()!;
 
-export const notePath = (folder: string, col: string, slug: string) => `${folder.replace(/\/+$/, '')}/${col}/${slug}.md`;
+export function notePath(folder: string, col: string, slug: string) {
+  // both names come from the server or a note: neither may lead out of the folder
+  for (const part of [col, slug]) if (!part || /[/\\]|^\.\.?$/.test(part)) throw new Error(`Ungültiger Name: ${part}`);
+  return `${folder.replace(/\/+$/, '')}/${col}/${slug}.md`;
+}
 
 export async function schemaOf(api: Orbiter, col: string): Promise<Schema> {
   return ((await api.collections()) as { id: string; schema: Schema }[]).find((c) => c.id === col)?.schema ?? {};
@@ -53,6 +57,7 @@ export const changedLocally = async (ctx: Ctx, path: string) => {
 };
 
 export async function pull(ctx: Ctx, col: string, slug: string, schema?: Schema, as?: string): Promise<string> {
+  const own = notePath(ctx.folder, col, slug); // checks the names before anything is written
   const entry = await ctx.api.entry(col, slug);
   schema ??= await schemaOf(ctx.api, col);
   const source = String(entry.data.body ?? '');
@@ -73,7 +78,7 @@ export async function pull(ctx: Ctx, col: string, slug: string, schema?: Schema,
       delete ctx.state.media[id]; // missing on the server: the reference stays a URL
     }
   }
-  const path = as ?? notePath(ctx.folder, col, slug);
+  const path = as ?? own;
   const props = { 'orbiter-collection': col, 'orbiter-slug': slug, 'orbiter-stand': entry.updated_at, 'orbiter-status': entry.status, ...simpleFields(entry.data, schema) };
   await store(ctx, path, props, uncite(toNote(source, (id) => (ctx.state.media[id] ? base(ctx.state.media[id]) : null), (name) => {
     const file = Object.values(ctx.state.media).find((p) => base(p) === name)!;

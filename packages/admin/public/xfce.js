@@ -1464,7 +1464,7 @@
     var settingsDockBtn = makeDockItem(TI.settings, 'Settings', '/settings.html', page === 'settings', false);
     dockInner.appendChild(settingsDockBtn);
 
-    // Help (read-only guides): shown once a collection called "anleitungen" exists (see applyInfo)
+    // Help (read-only guides): shown for the built-in guides or a collection called "anleitungen" (see applyInfo)
     var helpDockBtn = makeDockItem(TI.help, 'Help', '/hilfe.html', page === 'hilfe', false);
     helpDockBtn.id = 'xfce-help-btn'; helpDockBtn.style.display = 'none';
     dockInner.appendChild(helpDockBtn);
@@ -1569,7 +1569,7 @@
         if (siteEl) siteEl.textContent = info.siteName || (info.podPath || '').split('/').pop().replace('.pod', '');
 
         var helpBtn = document.getElementById('xfce-help-btn');
-        if (helpBtn) helpBtn.style.display = (info.collections || []).some(function (c) { return c.id === 'anleitungen'; }) ? '' : 'none';
+        if (helpBtn) helpBtn.style.display = info.obsidian || (info.collections || []).some(function (c) { return c.id === 'anleitungen'; }) ? '' : 'none';
 
         // Collections in dock
         var colGroup = document.getElementById('xfce-dock-cols');

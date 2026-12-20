@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { syncDashboard, mergeTodos, parseTodos, formatTodos } from '../src/dashboard.ts';
+import { notePath } from '../src/sync.ts';
 
 const t = (text: string, done = false) => ({ text, done });
 
@@ -24,4 +25,12 @@ test('notes: pull, push, conflict, then the merged text goes up', async () => {
   files.set('O/Notizen.md', 'beides'); await syncDashboard(ctx); assert.equal(meta['dashboard.notes'], 'beides');
   files.set('O/To-dos.md', '- [x] a\n- [ ] b\n'); await syncDashboard(ctx);
   assert.equal(meta['dashboard.todos'], '[{"text":"a","done":true},{"text":"b","done":false}]');
+});
+
+test('server names cannot leave the folder', () => {
+  assert.equal(notePath('O/', 'posts', 'a..b'), 'O/posts/a..b.md');
+  for (const bad of ['..', '.', '', 'a/b', '..\\x']) {
+    assert.throws(() => notePath('O', 'posts', bad));
+    assert.throws(() => notePath('O', bad, 'a'));
+  }
 });

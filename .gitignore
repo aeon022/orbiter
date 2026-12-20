@@ -35,3 +35,4 @@ apps/landing/scripts/tour/session.json
 
 # Claude Code local settings
 .claude/
+packages/admin/obsidian/

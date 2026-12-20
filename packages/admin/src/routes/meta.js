@@ -17,7 +17,7 @@ const ALLOWED_KEYS = [
   'dashboard.show_calendar', 'dashboard.show_recent', 'dashboard.show_collections', 'dashboard.show_workspace',
   'analytics.enabled',
   'ai.provider', 'ai.model', 'ai.api_key', 'ai.ollama_url',
-  'ui.theme', 'workflow.review',
+  'ui.theme', 'workflow.review', 'obsidian.enabled',
   'format_version',
   'email.smtp_host', 'email.smtp_port', 'email.smtp_user', 'email.smtp_pass',
   'email.smtp_from', 'email.notify_publish', 'email.notify_comment', 'email.notify_form', 'email.notify_security', 'email.notify_to',
@@ -43,7 +43,7 @@ const ADMIN_ONLY_KEYS = new Set([
   'ftp.host', 'ftp.port', 'ftp.user', 'ftp.remote_path', 'ftp.local_path', 'ftp.secure', 'ftp.auto_deploy',
   'email.smtp_host', 'email.smtp_port', 'email.smtp_user', 'email.smtp_from',
   'email.notify_publish', 'email.notify_comment', 'email.notify_form', 'email.notify_security', 'email.notify_to',
-  'api.enabled', 'workflow.review', 'nav.links', 'forms.strict',
+  'api.enabled', 'workflow.review', 'obsidian.enabled', 'nav.links', 'forms.strict',
   // ai.ollama_url makes the server call an arbitrary host (SSRF + prompt leak); the rest steer it / break migrations / feed mails & links
   'ai.provider', 'ai.model', 'ai.ollama_url', 'site.url', 'format_version',
 ]);
@@ -77,7 +77,7 @@ function maskSecret(key, val) {
 // non-admins get secrets masked and admin-only (non-secret) keys withheld —
 // mirrors the write-side ADMIN_ONLY_KEYS check below.
 // Admin-only to *change*, but every user needs to read them to render the UI correctly.
-const READABLE_BY_ALL = new Set(['workflow.review', 'ai.provider', 'ai.model', 'site.url', 'format_version']);
+const READABLE_BY_ALL = new Set(['workflow.review', 'obsidian.enabled', 'ai.provider', 'ai.model', 'site.url', 'format_version']);
 
 function visibleValue(key, val, isAdmin) {
   if (isAdmin) return val;

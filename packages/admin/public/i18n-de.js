@@ -15,8 +15,11 @@ window.ORB_DE = {
   'Set up now': 'Jetzt einrichten', 'Remind me in 7 days': 'In 7 Tagen erinnern',
   'Security alerts': 'Sicherheitsalarm', 'Send email when an address is locked out after repeated failed sign-ins': 'E-Mail senden, wenn eine Adresse nach wiederholten Fehlversuchen gesperrt wird',
   // Obsidian download (account page)
+  'Offer the Obsidian plugin for download on the account page and show its guide under Help.': 'Das Obsidian-Plugin auf der Account-Seite zum Laden anbieten und die Anleitung unter Hilfe zeigen.',
   'Ready-made vault': 'Fertiger Vault', 'Plugin only': 'Nur das Plugin', 'Download vault': 'Vault laden', 'Download plugin': 'Plugin laden',
   'Unzip, open the folder as a vault in Obsidian, trust the plugin, sign in with this account. The server address is already set; a guide is inside.': 'Entpacken, den Ordner in Obsidian als Vault öffnen, dem Plugin vertrauen, mit diesem Konto anmelden. Die Server-Adresse ist schon eingetragen, eine Anleitung liegt bei.',
+  'Guide with pictures': 'Anleitung mit Bildern',
+  'For a vault you already have, and for updates: unzip into .obsidian/plugins/, enable “Orbiter” under Community plugins and enter this address in its settings.': 'Für einen vorhandenen Vault und für Updates: nach .obsidian/plugins/ entpacken, «Orbiter» unter Community-Plugins einschalten und in dessen Einstellungen diese Adresse eintragen.',
   // navigation, general
   'Dashboard': 'Übersicht', 'Entries': 'Einträge', 'Collections': 'Sammlungen', 'Media': 'Medien', 'Settings': 'Einstellungen',
   'Users': 'Benutzer', 'Inbox': 'Eingang', 'Forms': 'Formulare', 'Calendar': 'Kalender', 'Analytics': 'Statistik', 'Graph': 'Graph',

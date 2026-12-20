@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { openPod } from '@a83/orbiter-core';
+import { guide, obsidianEnabled } from './obsidian.js';
 
 export const helpRoutes = new Hono();
 
@@ -8,6 +9,9 @@ export const helpRoutes = new Hono();
 helpRoutes.get('/', (c) => {
   const db = openPod(c.get('podPath'));
   const entries = db.getCollection('anleitungen') ? db.getEntries('anleitungen') : [];
+  const obsidian = obsidianEnabled(db);
   db.close();
-  return c.json(entries.map(({ slug, data, updated_at }) => ({ slug, data, updated_at })));
+  // guides that ship with the admin, so every installation has them after an update
+  const builtIn = obsidian ? [{ slug: 'orbiter-obsidian', data: { title: 'Obsidian: schreiben und abgleichen', gruppe: 'Orbiter', body: guide(c) }, updated_at: '' }] : [];
+  return c.json([...entries.map(({ slug, data, updated_at }) => ({ slug, data, updated_at })), ...builtIn]);
 });
