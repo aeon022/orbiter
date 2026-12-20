@@ -2,6 +2,7 @@ import { App, FuzzySuggestModal, Modal, Notice, Plugin, PluginSettingTab, Settin
 import { Orbiter, NeedsCode, type Transport } from './api.ts';
 import { pull, pullAll, push, changedLocally, notePath, type Ctx, type State, type Vault } from './sync.ts';
 import type { CslItem } from './cite.ts';
+import { syncDashboard } from './dashboard.ts';
 
 type Settings = { url: string; folder: string; collection: string; library: string; token: string; state: State };
 const DEFAULTS: Settings = { url: '', folder: 'Orbiter', collection: 'posts', library: '', token: '', state: { media: {}, uploads: {}, synced: {} } };
@@ -54,6 +55,11 @@ export default class OrbiterPlugin extends Plugin {
     this.command('beside', 'Serverfassung daneben holen', async () => {
       const { ctx, col, slug, file } = await this.current();
       this.open(await pull(ctx, col, slug, undefined, file.path.replace(/\.md$/, ' (Server).md')));
+    });
+    this.command('dashboard', 'Notizen und To-dos abgleichen', async () => {
+      await (this.app.workspace.activeEditor as { save?: () => Promise<void> } | null)?.save?.();
+      const report = await syncDashboard(await this.ctx());
+      new Notice(report.join('\n') || 'Alles auf gleichem Stand.', 10000);
     });
     this.command('admin', 'In der Verwaltung öffnen', async () => {
       const { col, slug } = await this.current();

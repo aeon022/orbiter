@@ -44,6 +44,7 @@ Alle Befehle über Cmd+P, sie beginnen mit «Orbiter:».
 - **Beitrag hochschicken**: speichert. Ohne Änderung passiert nichts.
 - **Neuer Beitrag**: eine Notiz schreiben, oben als Eigenschaft \`title\` setzen, hochschicken. Er wird als Entwurf angelegt.
 - **Zur Prüfung einreichen**: veröffentlicht wird in der Verwaltung.
+- **Notizen und To-dos abgleichen**: die Notizen und To-dos der Verwaltung, als \`Orbiter/Notizen.md\` und \`Orbiter/To-dos.md\`. Sie sind für alle Benutzer dieselben.
 - Wurde ein Beitrag inzwischen am Server geändert, wird nichts überschrieben: **Serverfassung daneben holen** oder **Neu laden**.
 
 Änderungen an veröffentlichten Beiträgen sind nach einer Rückfrage sofort öffentlich.

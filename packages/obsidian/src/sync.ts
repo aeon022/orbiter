@@ -15,7 +15,10 @@ export type Vault = {
 };
 
 /** Persisted by the plugin: what we know about files and notes. */
-export type State = { media: Record<string, string>; uploads: Record<string, string>; synced: Record<string, string> };
+export type State = {
+  media: Record<string, string>; uploads: Record<string, string>; synced: Record<string, string>;
+  dashboard?: { notes?: string; todos?: { text: string; done: boolean }[] };
+};
 
 export type Ctx = {
   api: Orbiter; vault: Vault; state: State; folder: string; library: CslItem[];

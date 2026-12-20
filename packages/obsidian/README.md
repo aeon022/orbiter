@@ -10,7 +10,7 @@ In den Einstellungen die Adresse der Orbiter-Verwaltung eintragen. Angemeldet wi
 
 ## Befehle (Befehlspalette, «Orbiter: …»)
 
-Anmelden, Abmelden, Beitrag holen, Alle Beiträge holen, Beitrag hochschicken, Zur Prüfung einreichen, Neu laden, Serverfassung daneben holen, In der Verwaltung öffnen.
+Notizen und To-dos abgleichen (ein gemeinsamer Stand für alle Benutzer), Anmelden, Abmelden, Beitrag holen, Alle Beiträge holen, Beitrag hochschicken, Zur Prüfung einreichen, Neu laden, Serverfassung daneben holen, In der Verwaltung öffnen.
 
 - Eine neue Notiz wird beim Hochschicken als Entwurf angelegt. Veröffentlicht wird in der Verwaltung.
 - Änderungen an veröffentlichten Beiträgen sind nach Rückfrage sofort öffentlich.

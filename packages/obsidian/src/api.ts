@@ -60,6 +60,9 @@ export class Orbiter {
   create(col: string, slug: string, data: unknown) { return this.json('POST', `/collections/${encodeURIComponent(col)}/entries`, { slug, data, status: 'draft' }); }
   update(col: string, slug: string, patch: unknown) { return this.json('PUT', `/collections/${encodeURIComponent(col)}/entries/${encodeURIComponent(slug)}`, patch); }
 
+  meta(): Promise<Record<string, string | null>> { return this.json('GET', '/meta'); }
+  setMeta(patch: Record<string, string>) { return this.json('PUT', '/meta', patch); }
+
   media(): Promise<{ id: string; filename: string }[]> { return this.json('GET', '/media'); }
 
   async download(id: string): Promise<{ bytes: ArrayBuffer; type: string }> {
