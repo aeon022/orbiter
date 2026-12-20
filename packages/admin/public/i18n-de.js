@@ -14,6 +14,9 @@ window.ORB_DE = {
   'Your admin account is protected by a password only. A one-time code from an authenticator app makes a stolen password useless.': 'Ihr Admin-Konto ist nur durch ein Passwort geschützt. Ein Einmalcode aus einer Authenticator-App macht ein gestohlenes Passwort nutzlos.',
   'Set up now': 'Jetzt einrichten', 'Remind me in 7 days': 'In 7 Tagen erinnern',
   'Security alerts': 'Sicherheitsalarm', 'Send email when an address is locked out after repeated failed sign-ins': 'E-Mail senden, wenn eine Adresse nach wiederholten Fehlversuchen gesperrt wird',
+  // Obsidian download (account page)
+  'Ready-made vault': 'Fertiger Vault', 'Plugin only': 'Nur das Plugin', 'Download vault': 'Vault laden', 'Download plugin': 'Plugin laden',
+  'Unzip, open the folder as a vault in Obsidian, trust the plugin, sign in with this account. The server address is already set; a guide is inside.': 'Entpacken, den Ordner in Obsidian als Vault öffnen, dem Plugin vertrauen, mit diesem Konto anmelden. Die Server-Adresse ist schon eingetragen, eine Anleitung liegt bei.',
   // navigation, general
   'Dashboard': 'Übersicht', 'Entries': 'Einträge', 'Collections': 'Sammlungen', 'Media': 'Medien', 'Settings': 'Einstellungen',
   'Users': 'Benutzer', 'Inbox': 'Eingang', 'Forms': 'Formulare', 'Calendar': 'Kalender', 'Analytics': 'Statistik', 'Graph': 'Graph',

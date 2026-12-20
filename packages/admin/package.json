@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/cli.js",
     "dev": "node --watch src/cli.js",
-    "prepublishOnly": "node ../../scripts/check-published-version.mjs"
+    "prepublishOnly": "node ../obsidian/build.mjs && node ../../scripts/check-published-version.mjs"
   },
   "engines": {
     "node": ">=22.0.0"

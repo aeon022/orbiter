@@ -42,6 +42,7 @@ import { podRoutes }           from './routes/pods.js';
 import { backupRoutes, startAutoBackup } from './routes/backup.js';
 import { apiKeyRoutes }        from './routes/api-keys.js';
 import { securityRoutes }      from './routes/security.js';
+import { obsidianRoutes } from './routes/obsidian.js';
 import { webhookRoutes }       from './routes/webhooks.js';
 import { previewRoutes }       from './routes/preview.js';
 import { htmlHandler, cspPublicRoutes, cspAdminRoutes } from './csp.js';
@@ -170,6 +171,7 @@ export function createApp(podPath) {
   api.route('/api-keys',     apiKeyRoutes);
   api.route('/security-check', securityRoutes);
   api.route('/webhooks',     webhookRoutes);
+  api.route('/obsidian',     obsidianRoutes);
   api.route('/preview-token', previewRoutes);
   api.route('/security-check/csp-reports', cspAdminRoutes);
 
