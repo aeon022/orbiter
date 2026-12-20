@@ -44,10 +44,10 @@ Einstellungen: Server-Adresse, Ordner für Notizen (`Orbiter/`), Standard-Collec
 ```markdown
 ---
 orbiter-collection: posts
-orbiter-slug: ceske-pivo
+orbiter-slug: mein-beitrag
 orbiter-stand: 2026-12-20 14:13:00
 orbiter-status: published
-title: České pivo
+title: Mein Beitrag
 excerpt: …
 ---
 
