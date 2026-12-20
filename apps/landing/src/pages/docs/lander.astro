@@ -39,6 +39,9 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
 <pre>const events = await fetch('https://redaktion.example.at/api/public/events').then(r =&gt; r.json());</pre>
 <p>At build time (SEO) query the same URL in the Astro frontmatter; at runtime the page is always current.</p>
 
+<h2>A site that stands without the admin</h2>
+<p>By default the images of an Astro site are loaded from Lander at runtime, so they disappear when Lander (or PHP on the host) is down. With <a href="https://github.com/aeon022/lander/blob/main/astro/lander-medien.mjs"><code>lander-medien.mjs</code></a> (available since December 2026) they become files of the built site: copy the file into your project, build image URLs with <code>medienUrl()</code>, add the <code>landerMedien()</code> integration and build with <code>PUBLIC_BILDER_LOKAL=1</code>. A missing image fails the build instead of publishing a page with gaps. Without the variable, URLs stay live. Setup: <a href="https://github.com/aeon022/lander#fail-safe-images-astro">README, “Fail-safe images”</a>.</p>
+
 <h2>Backup and restore</h2>
 <p>Settings → Pod → <strong>Backup &amp; restore</strong> (admins only). Download the <strong>SQL file</strong> (<code>.pod</code>, small and fast) or a <strong>ZIP with media</strong>. <strong>Restore</strong> takes either one back: the server checks the file (SQLite, integrity, required tables, at least one admin), keeps a copy of the current pod in <code>data/before-restore-*.pod</code>, swaps it in, unpacks media (images and PDF only, real file type checked) and rewrites media paths for the new host. This is also how you move to another host. Limits: <code>max_restore_mb</code> and PHP's <code>upload_max_filesize</code> / <code>post_max_size</code>; put very large media folders on the new host via FTP. Backups contain password hashes, so keep them private.</p>
 
