@@ -15,6 +15,7 @@ test('wrapped table becomes HTML and back; a bare one stays bare', () => {
 
 test('images, linked images, alignment, files, video and callout survive', () => {
   assert.equal(toNote('![a](/orbiter/media/12){.left}', name), '![[orbiter-12.jpg|a]]{.left}');
+  assert.equal(toNote('[![](/orbiter/media/3)](/orbiter/media/3)', name), '[![](../Medien/orbiter-3.jpg)](/orbiter/media/3)');
   for (const s of ['![a](/orbiter/media/12){.left}', '[![](/orbiter/media/3)](/orbiter/media/3)', '![2017](/orbiter/media/4)', '::file[9|x.pdf]', '::video[https://youtu.be/x]\n\n::callout[<b>x</b>]', 'Text $a_1$ [^1]\n\n[^1]: Fuß']) assert.equal(round(s), s);
 });
 

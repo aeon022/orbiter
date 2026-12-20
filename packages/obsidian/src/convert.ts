@@ -21,6 +21,8 @@ export function toNote(body: string, name: (id: string) => string | null): strin
     .replace(/\r\n/g, '\n')
     .replace(/^<table\b/gm, '<table data-bare')
     .replace(/^::table\[(<table[^\n]*<\/table>)\]$/gm, '$1')
+    // Obsidian cannot show ![[…]] inside a link, so a linked image stays Markdown, with the path from the note
+    .replace(/\[!\[([^\]]*)\]\(\/orbiter\/media\/([\w-]+)\)\]/g, (all, alt, id) => (name(id) ? `[![${alt}](../Medien/${name(id)})]` : all))
     .replace(/!\[([^\]|]*)\]\(\/orbiter\/media\/([\w-]+)\)/g, (all, alt, id) => {
       const file = name(id);
       if (!file || /^\d+$/.test(alt)) return all; // a purely numeric alias would mean "width" in Obsidian

@@ -2952,13 +2952,13 @@
       if (window.marked) {
         // Expand image blocks: ![alt](id){.align} → <img> with alignment style
         const prepped = (bodyInput.value||'').replace(
-          /!\[([^\]]*)\]\(([0-9a-f-]{32,36})\)(?:\{\.(\w+)\})?/g,
+          /!\[([^\]]*)\]\(([0-9a-f-]{32,36}|\/orbiter\/media\/[\w-]+)\)(?:\{\.(\w+)\})?/g,
           (_,alt,id,align)=>{
             const st = align==='left'  ? 'float:left;max-width:48%;margin:4px 20px 12px 0;'
                      : align==='right' ? 'float:right;max-width:48%;margin:4px 0 12px 20px;'
                      : align==='full'  ? 'width:100%;display:block;'
                      : 'display:block;margin:0 auto;';
-            return `<img src="/api/media/${id}/raw" alt="${alt}" style="border-radius:6px;max-width:100%;${st}">`;
+            return `<img src="${imgSrc(id)}" alt="${alt}" style="border-radius:6px;max-width:100%;${st}">`;
           }
         );
         const prepped2 = prepped.replace(/::video\[([^\]]+)\]/g, (_,url)=>{
@@ -3387,6 +3387,9 @@
       block.querySelectorAll('.img-ab[data-align]').forEach(b=>b.classList.toggle('on', b.dataset.align===align));
     }
 
+    // an image reference is a media id, /orbiter/media/<id> (imports, API clients) or a full address
+    const imgSrc = (ref) => /^(https?:|data:)/.test(ref) ? ref : `/api/media/${String(ref).replace(/^\/orbiter\/media\//, '')}/raw`;
+
     function createImgBlock(mediaId, alt, align) {
       alt   = alt   ?? '';
       align = align ?? 'center';
@@ -3403,7 +3406,7 @@
           <div class="img-ctrl-sep"></div>
           <button class="img-ab del" title="Remove image" data-on-click="imgDelete(this)">✕</button>
         </div>
-        <img class="be-img" src="/api/media/${mediaId}/raw" alt="">
+        <img class="be-img" src="${escHtml(imgSrc(mediaId))}" alt="">
         <input class="be-img-cap" type="text" placeholder="Describe the image (alt text)…" value="">
       `;
       el.querySelector('.be-img').alt = alt;
