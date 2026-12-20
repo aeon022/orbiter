@@ -80,7 +80,8 @@ Warnung mit Liste, die Autorin entscheidet: Bilder ohne Beschreibung, Links auf 
 - Zotero (mit Better BibTeX) exportiert die Bibliothek laufend als CSL-JSON-Datei in den Vault; die Einstellungen nennen diese Datei. Zotero muss beim Schreiben nicht laufen.
 - Zitiert wird wie in Pandoc: `[@basarova2010]`, `[@kunze2016, S. 262]`, mehrere mit `;`.
 - Beim Hochschicken entstehen daraus Kurzbelege nach APA (deutsch) und am Ende eine Liste «Quellen», formatiert mit `citation-js`.
-- Der Schlüssel bleibt in einem HTML-Kommentar neben dem Beleg stehen, damit «Holen» wieder `[@…]` ergibt. Fehlt die Zitierung im Kommentar (jemand hat den Beleg in der Verwaltung geändert), gilt der sichtbare Text.
+- Jeder Beleg wird ein Link, dessen Adresse die ursprüngliche Zitierung enthält: `[(Kunze, 2016, S. 262)](#cite-%40kunze2016%2C%20S.%20262)`. So ergibt «Holen» wieder `[@…]`, und der Orbiter-Editor lässt den Link stehen (einen HTML-Kommentar würde er verlieren).
+- Die erzeugte Liste hat die Überschrift `## [Quellen](#quellen-auto)`; nur sie wird beim Holen entfernt. Gibt es schon eine Quellenliste von Hand, wird keine erzeugt, sondern gewarnt.
 - Von Hand geschriebene Belege und Quellenlisten in bestehenden Beiträgen bleiben, wie sie sind.
 
 ## Darstellung auf der Website
