@@ -570,6 +570,10 @@
             <label class="toggle"><input type="checkbox" name="workflow.review" value="1" ${get('workflow.review')==='1'?'checked':''} /><span class="toggle-slider"></span></label>
           </div>
           <div class="setting-row">
+            <div><div class="setting-label">Help area</div><div class="setting-desc">Show Help with the guides in the dock and navigation.</div></div>
+            <label class="toggle"><input type="checkbox" name="help.enabled" value="1" ${get('help.enabled')!=='0'?'checked':''} /><span class="toggle-slider"></span></label>
+          </div>
+          <div class="setting-row">
             <div><div class="setting-label">Obsidian</div><div class="setting-desc">Offer the Obsidian plugin for download on the account page and show its guide under Help.</div></div>
             <label class="toggle"><input type="checkbox" name="obsidian.enabled" value="1" ${get('obsidian.enabled')!=='0'?'checked':''} /><span class="toggle-slider"></span></label>
           </div>
@@ -1170,6 +1174,7 @@
         ['media.s3_public_url', fd.get('media.s3_public_url')],
         ['api.enabled',              fd.get('api.enabled') ? '1' : '0'],
         ['workflow.review',          fd.get('workflow.review') ? '1' : '0'],
+        ['help.enabled',             fd.get('help.enabled') ? '1' : '0'],
         ['obsidian.enabled',         fd.get('obsidian.enabled') ? '1' : '0'],
         ['api.token',                fd.get('api.token')],
         ['public.collections',       fd.get('public.collections')],

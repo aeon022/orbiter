@@ -162,7 +162,7 @@
 
             var body = document.createElement('div');
             body.className = 'nav-group-body';
-            if (groupCols.some(function (c) { return c.id === 'anleitungen'; })) {   // Leseansicht der Anleitungen
+            if (info.help !== false && groupCols.some(function (c) { return c.id === 'anleitungen'; })) {   // Leseansicht der Anleitungen
               var rd = document.createElement('a'); rd.className = 'nav-item nav-child' + (page === 'hilfe' ? ' active' : ''); rd.href = '/hilfe.html';
               rd.innerHTML = '<span class="nav-icon">▤</span><span class="nav-label">Hilfe lesen</span>'; body.appendChild(rd);
             }

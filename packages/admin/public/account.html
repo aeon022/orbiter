@@ -290,7 +290,7 @@
             <div>
               <div class="setting-label">Ready-made vault</div>
               <div class="setting-desc">Unzip, open the folder as a vault in Obsidian, trust the plugin, sign in with this account. The server address is already set; a guide is inside.</div>
-              <div class="setting-desc"><a href="/hilfe.html#orbiter-obsidian">Guide with pictures</a></div>
+              <div class="setting-desc" id="obsidian-guide"><a href="/hilfe.html#orbiter-obsidian">Guide with pictures</a></div>
             </div>
             <a class="btn-save" href="/api/obsidian/vault.zip" download style="text-align:center;text-decoration:none">Download vault</a>
           </div>
@@ -312,6 +312,7 @@
     if (!me?.user) { location.replace('/login.html'); throw new Error('unauthenticated'); }
 
     const { username, role } = me.user;
+    fetch('/api/meta/help.enabled', { credentials: 'include' }).then(r => r.json()).then(m => { if (m.value === '0') document.getElementById('obsidian-guide')?.remove(); }).catch(() => {});
     fetch('/api/meta/obsidian.enabled', { credentials: 'include' }).then(r => r.json()).then(m => { if (m.value === '0') document.getElementById('obsidian-group').remove(); }).catch(() => {});
     document.getElementById('topbar-user').textContent = username;
     document.getElementById('new-username').value = username;

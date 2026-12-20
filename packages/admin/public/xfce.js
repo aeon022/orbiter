@@ -1569,7 +1569,7 @@
         if (siteEl) siteEl.textContent = info.siteName || (info.podPath || '').split('/').pop().replace('.pod', '');
 
         var helpBtn = document.getElementById('xfce-help-btn');
-        if (helpBtn) helpBtn.style.display = info.obsidian || (info.collections || []).some(function (c) { return c.id === 'anleitungen'; }) ? '' : 'none';
+        if (helpBtn) helpBtn.style.display = info.help !== false && (info.obsidian || (info.collections || []).some(function (c) { return c.id === 'anleitungen'; })) ? '' : 'none';
 
         // Collections in dock
         var colGroup = document.getElementById('xfce-dock-cols');
@@ -1682,7 +1682,7 @@
               });
               // Leseansicht der Anleitungen und externe Links (nav.links) im Drawer
               var gExtra = [];
-              if (grpCols.some(function (c) { return c.id === 'anleitungen'; })) gExtra.push({ label: 'Hilfe lesen', href: '/hilfe.html', icon: '▤' });
+              if (info.help !== false && grpCols.some(function (c) { return c.id === 'anleitungen'; })) gExtra.push({ label: 'Hilfe lesen', href: '/hilfe.html', icon: '▤' });
               (((info.nav && info.nav.links) || {})[groupLabel] || []).forEach(function (l) {
                 if (l && /^(https?:\/\/|\/(?![\/\\]))/i.test(String(l.url || ''))) gExtra.push({ label: l.label || l.url, href: l.url, icon: '↗', ext: true });
               });

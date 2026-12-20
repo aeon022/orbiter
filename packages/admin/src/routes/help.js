@@ -8,6 +8,7 @@ export const helpRoutes = new Hono();
 // collections): the read-only help view (hilfe.html) shows them. Drafts included (help texts stay unpublished on purpose).
 helpRoutes.get('/', (c) => {
   const db = openPod(c.get('podPath'));
+  if (db.getMeta('help.enabled') === '0') { db.close(); return c.json([]); }
   const entries = db.getCollection('anleitungen') ? db.getEntries('anleitungen') : [];
   const obsidian = obsidianEnabled(db);
   db.close();
