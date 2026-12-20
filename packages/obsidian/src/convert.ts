@@ -8,7 +8,12 @@ const LOCAL_IMG = /!\[([^\]]*)\]\((?!\/|#|[a-z]+:)([^)\s]+)\)/gi;
 const FILE_LINE = /^\[\[([^\]|]+\.\w{1,5})(?:\|([^\]]*))?\]\]$/gm;
 const ORBITER_NAME = /^orbiter-([\w-]+)\.\w+$/;
 
-export const fileName = (id: string, ext: string) => `orbiter-${id}.${ext}`;
+/** Vault name of a media item: its original name; `taken` names get a piece of the id to stay unique. */
+export function fileName(original: string, id: string, ext: string, taken: Set<string>): string {
+  const stem = original.replace(/\.\w{1,5}$/, '').replace(/[^\p{L}\p{N}._-]+/gu, '_').replace(/^[._]+|_+$/g, '').slice(0, 80) || 'datei';
+  const name = `${stem}.${ext}`;
+  return taken.has(name.toLowerCase()) ? `${stem}-${id.slice(0, 8)}.${ext}` : name;
+}
 
 export function mediaIds(body: string): string[] {
   const ids = [...body.matchAll(/!\[[^\]]*\]\(\/orbiter\/media\/([\w-]+)\)|^::file\[([^|\]]+)\|/gm)].map((m) => m[1] ?? m[2]);
@@ -16,13 +21,13 @@ export function mediaIds(body: string): string[] {
 }
 
 /** name(id) returns the vault file name for a media item, or null to leave the reference as it is. */
-export function toNote(body: string, name: (id: string) => string | null): string {
+export function toNote(body: string, name: (id: string) => string | null, linked: (file: string) => string = (f) => `../Medien/${f}`): string {
   return body
     .replace(/\r\n/g, '\n')
     .replace(/^<table\b/gm, '<table data-bare')
     .replace(/^::table\[(<table[^\n]*<\/table>)\]$/gm, '$1')
     // Obsidian cannot show ![[…]] inside a link, so a linked image stays Markdown, with the path from the note
-    .replace(/\[!\[([^\]]*)\]\(\/orbiter\/media\/([\w-]+)\)\]/g, (all, alt, id) => (name(id) ? `[![${alt}](../Medien/${name(id)})]` : all))
+    .replace(/\[!\[([^\]]*)\]\(\/orbiter\/media\/([\w-]+)\)\]/g, (all, alt, id) => (name(id) ? `[![${alt}](${linked(name(id)!)})]` : all))
     .replace(/!\[([^\]|]*)\]\(\/orbiter\/media\/([\w-]+)\)/g, (all, alt, id) => {
       const file = name(id);
       if (!file || /^\d+$/.test(alt)) return all; // a purely numeric alias would mean "width" in Obsidian

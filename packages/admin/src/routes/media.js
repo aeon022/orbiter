@@ -49,8 +49,9 @@ mediaRoutes.get('/', (c) => {
 // References are found by media id inside entry data (that's how pickers and /orbiter/media/<id> URLs store them).
 // Trashed entries count as references (they can be restored). Entries from collections the caller may not see are
 // counted but never named.
-const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
-const MEDIA_URL_RE = /media\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/g;
+const MEDIA_URL_RE = /orbiter\/media\/([\w-]+)|media\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/g;
+// imported media (WordPress) have numeric ids: count any reference, and any field value that is an id
+const REF_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|(?<=orbiter\/media\/|::file\[|")[\w-]+(?=[)"|?\s\\\]])/g;
 mediaRoutes.get('/usage', (c) => {
   const db = openPod(c.get('podPath'));
   const allowed = allowedCollectionIds(db, c.get('user'));
@@ -60,13 +61,14 @@ mediaRoutes.get('/usage', (c) => {
   for (const e of db.db.prepare('SELECT collection_id, slug, data FROM _entries').all()) {
     const visible = !allowed || allowed.includes(e.collection_id);
     let title = e.slug; try { title = JSON.parse(e.data).title || e.slug; } catch {}
-    for (const m of new Set(e.data.match(UUID_RE) ?? [])) {
+    for (const m of new Set(e.data.match(REF_RE) ?? [])) {
       if (!ids.has(m)) continue;
       const u = (usage[m] ??= { count: 0, entries: [] });
       u.count++;
       if (visible) u.entries.push({ collection: e.collection_id, slug: e.slug, title });
     }
-    if (visible) for (const [, m] of e.data.matchAll(MEDIA_URL_RE)) {
+    if (visible) for (const [, a, b] of e.data.matchAll(MEDIA_URL_RE)) {
+      const m = a ?? b;
       if (!ids.has(m)) broken.push({ collection: e.collection_id, slug: e.slug, title, mediaId: m });
     }
   }

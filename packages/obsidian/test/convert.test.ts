@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toNote, fromNote, mergeData, slugify, warnings, simpleFields, localFiles } from '../src/convert.ts';
+import { toNote, fromNote, mergeData, slugify, warnings, simpleFields, localFiles, fileName } from '../src/convert.ts';
 
 const name = (id: string) => `orbiter-${id}.jpg`;
 const none = () => null;
@@ -38,4 +38,9 @@ test('slug and warnings', () => {
   assert.equal(slugify('Über Žatec!'), 'ueber-zatec');
   assert.equal(warnings('![[a.png]] [[Andere Notiz]]').length, 2);
   assert.deepEqual(warnings('![[a.png|Alt]] [[orbiter-1.pdf|x]]\n\n[[orbiter-2.pdf|y]]').filter((w) => w.startsWith('Bild')), []);
+});
+
+test('vault names come from the original file name and stay unique', () => {
+  assert.equal(fileName('Ceske Pivo (1).jpeg', '2838', 'jpg', new Set()), 'Ceske_Pivo_1.jpg');
+  assert.equal(fileName('a.png', '2838', 'png', new Set(['a.png'])), 'a-2838.png');
 });

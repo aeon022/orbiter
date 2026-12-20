@@ -60,16 +60,19 @@ export class Orbiter {
   create(col: string, slug: string, data: unknown) { return this.json('POST', `/collections/${encodeURIComponent(col)}/entries`, { slug, data, status: 'draft' }); }
   update(col: string, slug: string, patch: unknown) { return this.json('PUT', `/collections/${encodeURIComponent(col)}/entries/${encodeURIComponent(slug)}`, patch); }
 
+  media(): Promise<{ id: string; filename: string }[]> { return this.json('GET', '/media'); }
+
   async download(id: string): Promise<{ bytes: ArrayBuffer; type: string }> {
     const res = await this.call('GET', `/media/${encodeURIComponent(id)}/raw`);
     const type = Object.entries(res.headers).find(([k]) => k.toLowerCase() === 'content-type')?.[1] ?? '';
     return { bytes: res.bytes, type: type.split(';')[0] };
   }
 
-  async upload(name: string, type: string, bytes: ArrayBuffer): Promise<{ id: string }> {
+  async upload(name: string, type: string, bytes: ArrayBuffer, folder = '', alt = ''): Promise<{ id: string }> {
     const boundary = 'orbiter' + Math.random().toString(16).slice(2);
     const head = new TextEncoder().encode(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${name.replace(/["\r\n]/g, '_')}"\r\nContent-Type: ${type}\r\n\r\n`);
-    const tail = new TextEncoder().encode(`\r\n--${boundary}--\r\n`);
+    const field = (k: string, v: string) => (v ? `\r\n--${boundary}\r\nContent-Disposition: form-data; name="${k}"\r\n\r\n${v}` : '');
+    const tail = new TextEncoder().encode(`${field('folder', folder)}${field('alt', alt)}\r\n--${boundary}--\r\n`);
     const body = new Uint8Array(head.length + bytes.byteLength + tail.length);
     body.set(head, 0); body.set(new Uint8Array(bytes), head.length); body.set(tail, head.length + bytes.byteLength);
     const res = await this.call('POST', '/media', body.buffer, { 'Content-Type': `multipart/form-data; boundary=${boundary}` });

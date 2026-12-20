@@ -102,7 +102,8 @@ export default class OrbiterPlugin extends Plugin {
       write: async (p, text) => { await ensure(p); const f = file(p); if (f) await vault.modify(f, text); else await vault.create(p, text); },
       writeBinary: async (p, bytes) => { await ensure(p); const f = file(p); if (f) await vault.modifyBinary(f, bytes); else await vault.createBinary(p, bytes); },
       readBinary: (p) => vault.readBinary(file(p)!),
-      resolve: (name, from) => (metadataCache.getFirstLinkpathDest(name, from) ?? file(`${this.settings.folder}/Medien/${name}`))?.path ?? null,
+      resolve: (name, from) => (metadataCache.getFirstLinkpathDest(name, from) ?? file(`${this.settings.folder}/Medien/${name}`)
+        ?? vault.getFiles().find((f) => f.name === name))?.path ?? null,
       parse: (text) => {
         const info = getFrontMatterInfo(text);
         return { props: (info.exists && parseYaml(info.frontmatter)) || {}, body: text.slice(info.contentStart).replace(/^\n+/, '') };

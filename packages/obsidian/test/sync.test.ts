@@ -12,6 +12,7 @@ function world(status = 'draft', answer = true) {
     collections: async () => [{ id: 'posts', schema: {} }],
     create: async (...a: unknown[]) => writes.push(a),
     update: async (_c: string, _s: string, p: any) => { writes.push(p); Object.assign(entry, { updated_at: '2', status: p.status ?? entry.status, data: p.data }); },
+    media: async () => [{ id: '1', filename: 'Mein Foto.JPG' }],
     upload: async () => { throw new Error('upload kaputt'); },
   };
   const vault: Vault = {
@@ -63,4 +64,12 @@ test('pull all keeps notes with local edits', async () => {
   const w = world(); await pull(w.ctx, 'posts', 'a'); w.edit('Hallo', 'Meins');
   assert.deepEqual(await pullAll(w.ctx, 'posts'), { done: [], kept: ['a'] });
   assert.match(w.files.get(w.path)!, /Meins/);
+});
+
+test('pulled files carry their Orbiter name, per entry, and are not uploaded again', async () => {
+  const w = world(); w.entry.data.body = '![x](/orbiter/media/1)'; w.ctx.api.download = async () => ({ bytes: new ArrayBuffer(1), type: 'image/jpeg' });
+  await pull(w.ctx, 'posts', 'a');
+  assert.equal(w.ctx.state.media['1'], 'a/Mein_Foto.jpg');
+  assert.match(w.files.get(w.path)!, /!\[\[Mein_Foto\.jpg\|x\]\]/);
+  assert.equal(await push(w.ctx, w.path, opts), 'unchanged');
 });

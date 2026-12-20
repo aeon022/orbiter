@@ -30,6 +30,8 @@ MIME.jpeg = 'image/jpeg';
 // ponytail: 32-bit string hash, only to notice local edits
 const hash = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return `${s.length}:${h}`; };
 
+const base = (path: string) => path.split('/').pop()!;
+
 export const notePath = (folder: string, col: string, slug: string) => `${folder.replace(/\/+$/, '')}/${col}/${slug}.md`;
 
 export async function schemaOf(api: Orbiter, col: string): Promise<Schema> {
@@ -51,14 +53,18 @@ export async function pull(ctx: Ctx, col: string, slug: string, schema?: Schema,
   const entry = await ctx.api.entry(col, slug);
   schema ??= await schemaOf(ctx.api, col);
   const source = String(entry.data.body ?? '');
-  for (const id of mediaIds(source)) {
+  const dir = `${ctx.folder.replace(/\/+$/, '')}/Medien`;
+  const ids = mediaIds(source);
+  const names = ids.length ? new Map((await ctx.api.media()).map((m) => [String(m.id), m.filename])) : new Map<string, string>();
+  for (const id of ids) {
     const known = ctx.state.media[id];
     if (known && ctx.vault.resolve(known, '')) continue;
     try {
       const { bytes, type } = await ctx.api.download(id);
-      const name = fileName(id, EXT[type] ?? 'bin');
-      await ctx.vault.writeBinary(`${ctx.folder.replace(/\/+$/, '')}/Medien/${name}`, bytes);
-      ctx.state.media[id] = name;
+      const taken = new Set(Object.entries(ctx.state.media).filter(([k]) => k !== id).map(([, p]) => base(p).toLowerCase()));
+      const file = `${slug}/${fileName(names.get(id) ?? id, id, EXT[type] ?? 'bin', taken)}`;
+      await ctx.vault.writeBinary(`${dir}/${file}`, bytes);
+      ctx.state.media[id] = file;
     } catch (e) {
       if ((e as { status?: number }).status === 401) throw e;
       delete ctx.state.media[id]; // missing on the server: the reference stays a URL
@@ -66,7 +72,10 @@ export async function pull(ctx: Ctx, col: string, slug: string, schema?: Schema,
   }
   const path = as ?? notePath(ctx.folder, col, slug);
   const props = { 'orbiter-collection': col, 'orbiter-slug': slug, 'orbiter-stand': entry.updated_at, 'orbiter-status': entry.status, ...simpleFields(entry.data, schema) };
-  await store(ctx, path, props, uncite(toNote(source, (id) => ctx.state.media[id] ?? null)));
+  await store(ctx, path, props, uncite(toNote(source, (id) => (ctx.state.media[id] ? base(ctx.state.media[id]) : null), (name) => {
+    const file = Object.values(ctx.state.media).find((p) => base(p) === name)!;
+    return `../Medien/${file}`;
+  })));
   return path;
 }
 
@@ -98,12 +107,16 @@ export async function push(ctx: Ctx, path: string, opts: { collection: string; s
     throw new Error('Der Beitrag wurde inzwischen am Server geändert. Nichts geschrieben. Bitte neu laden oder die Serverfassung daneben holen.');
   }
 
-  const files = localFiles(body).map((name) => {
+  const ids = new Map<string, string>();
+  // files that came from Orbiter are known by their name; only the others are uploaded
+  const byName = new Map(Object.entries(ctx.state.media).map(([id, p]) => [base(p), id]));
+  const found = localFiles(body);
+  found.forEach((name) => { const id = byName.get(base(name)); if (id) ids.set(name, id); });
+  const files = found.filter((name) => !ids.has(name)).map((name) => {
     const file = ctx.vault.resolve(name, path);
     if (!file) throw new Error(`Datei nicht gefunden: ${name}`);
     return { name, file };
   });
-  const ids = new Map<string, string>();
   const pending: { name: string; file: string; key: string; bytes: ArrayBuffer }[] = [];
   for (const { name, file } of files) {
     const bytes = await ctx.vault.readBinary(file);
@@ -129,10 +142,11 @@ export async function push(ctx: Ctx, path: string, opts: { collection: string; s
   if (probe.manualList) asked.push('Die Notiz hat eine eigene Quellenliste: Neue Quellen bitte dort ergänzen.');
   if (asked.length && !(await ctx.confirm(asked.join('\n') + '\n\nTrotzdem hochschicken?'))) return 'cancelled';
 
+  const label = ((await ctx.api.collections()) as { id: string; label?: string }[]).find((c) => c.id === col)?.label ?? col;
   // Uploads first: if one fails, the entry is still untouched.
   for (const p of pending) {
     const fname = p.file.split('/').pop()!;
-    const { id } = await ctx.api.upload(fname, MIME[fname.split('.').pop()!.toLowerCase()] ?? 'application/octet-stream', p.bytes);
+    const { id } = await ctx.api.upload(fname, MIME[fname.split('.').pop()!.toLowerCase()] ?? 'application/octet-stream', p.bytes, label.toLowerCase());
     ctx.state.uploads[p.key] = id;
     ids.set(p.name, id);
   }
