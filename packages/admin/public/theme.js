@@ -34,9 +34,9 @@ window.orbEsc = function (s) {
 
   var font = localStorage.getItem('orb_font');
   if (font === 'sans' || font === 'mono') root.setAttribute('data-font', font);
-  // UI faces: IBM Plex Sans/Mono (default), JetBrains Mono (Terminal/Catppuccin); pages still preload Noto Serif JP for Zen
+  // UI faces: IBM Plex Sans/Mono (default), JetBrains Mono (Terminal/Catppuccin); pages load Source Serif 4 themselves
   var fl = document.createElement('link');
-  fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&family=Geist+Mono:wght@300;400;500;600&display=swap';
+  fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&family=Geist+Mono:wght@300;400;500;600&family=Source+Serif+4:wght@200;300;400;600&display=swap';
   document.head.appendChild(fl);
 
   // Custom colors: accent / background / text (+ derived surfaces) override the theme via inline custom properties
