@@ -59,7 +59,7 @@
       </div>
       <style>
         .hilfe-grid { display:grid; grid-template-columns:minmax(200px,280px) minmax(0,1fr); gap:20px; align-items:start; margin-top:16px }
-        .hilfe-liste { position:sticky; top:12px; display:flex; flex-direction:column; gap:2px; max-height:calc(100vh - 140px); overflow:auto }
+        .hilfe-liste { position:sticky; top:12px; display:flex; flex-direction:column; gap:2px; max-height:calc(100vh - 170px); overflow:auto; overscroll-behavior:contain }
         .hilfe-gruppe { margin:14px 0 4px; font:600 11px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted) }
         .hilfe-gruppe:first-child { margin-top:0 }
         .hilfe-liste a { display:block; padding:7px 10px; border-radius:var(--radius); color:var(--text); text-decoration:none; font-size:13px; line-height:1.35 }
@@ -157,7 +157,11 @@
         if (neu) { text.classList.remove('neu'); void text.offsetWidth; text.classList.add('neu'); }
         gezeigt = stempel;
       }
-      zeigeListe();
+      // app-like: the list stays as it is, only the marking moves; a new text starts at its top
+      const links = [...liste.querySelectorAll('a')];
+      if (links.length && links.length === eintraege.length && !suche.value) links.forEach((a) => a.toggleAttribute('aria-current', false) || (a.getAttribute('href') === '#' + encodeURIComponent(aktiv) && a.setAttribute('aria-current', 'page')));
+      else zeigeListe();
+      if (neu && text.getBoundingClientRect().top < 0) text.scrollIntoView({ block: 'start' });
     }
     suche.addEventListener('input', zeigeListe);
     window.addEventListener('hashchange', () => { zeige(true); text.focus({ preventScroll: true }); if (innerWidth <= 800) text.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });

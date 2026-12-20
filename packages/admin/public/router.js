@@ -235,7 +235,11 @@
 
   // --- browser back/forward ---
 
+  // a #anchor on the same page also fires popstate: the page stays as it is (the page's own hashchange handles it)
+  var shown = location.pathname + location.search;
+  window.addEventListener('orb:navigated', function () { shown = location.pathname + location.search; });
   window.addEventListener('popstate', function () {
+    if (location.pathname + location.search === shown) return;
     if (editorMode || new URL(location.href).pathname === EDITOR_PAGE) { location.reload(); return; }   // from or to the editor: a clean load
     navigate(location.href, true);
   });
