@@ -553,6 +553,18 @@
         </div>
 
         <div class="settings-group">
+          <div class="group-header">Help</div>
+          <div class="setting-row">
+            <div><div class="setting-label">Help area</div><div class="setting-desc">Show Help with the guides in the dock and navigation.</div></div>
+            <label class="toggle"><input type="checkbox" name="help.enabled" value="1" ${get('help.enabled')!=='0'?'checked':''} /><span class="toggle-slider"></span></label>
+          </div>
+          <div class="setting-row">
+            <div><div class="setting-label">Obsidian</div><div class="setting-desc">Offer the Obsidian plugin for download on the account page and show its guide under Help.</div></div>
+            <label class="toggle"><input type="checkbox" name="obsidian.enabled" value="1" ${get('obsidian.enabled')!=='0'?'checked':''} /><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+
+        <div class="settings-group">
           <div class="group-header">Public API</div>
           <div class="setting-row">
             <div><div class="setting-label">Enable public API</div><div class="setting-desc">Expose read-only collection endpoints</div></div>
@@ -568,14 +580,6 @@
           <div class="setting-row">
             <div><div class="setting-label">Review before publishing</div><div class="setting-desc">Editors can only submit entries for review; admins and reviewers publish. Assign the reviewer role under Users.</div></div>
             <label class="toggle"><input type="checkbox" name="workflow.review" value="1" ${get('workflow.review')==='1'?'checked':''} /><span class="toggle-slider"></span></label>
-          </div>
-          <div class="setting-row">
-            <div><div class="setting-label">Help area</div><div class="setting-desc">Show Help with the guides in the dock and navigation.</div></div>
-            <label class="toggle"><input type="checkbox" name="help.enabled" value="1" ${get('help.enabled')!=='0'?'checked':''} /><span class="toggle-slider"></span></label>
-          </div>
-          <div class="setting-row">
-            <div><div class="setting-label">Obsidian</div><div class="setting-desc">Offer the Obsidian plugin for download on the account page and show its guide under Help.</div></div>
-            <label class="toggle"><input type="checkbox" name="obsidian.enabled" value="1" ${get('obsidian.enabled')!=='0'?'checked':''} /><span class="toggle-slider"></span></label>
           </div>
           <div class="setting-row">
             <div><div class="setting-label">Public API collections</div><div class="setting-desc">Collections exposed at <code>/api/public/[collection]</code> without auth. Comma-separated IDs, or <code>*</code> for all. Leave blank to disable.</div></div>

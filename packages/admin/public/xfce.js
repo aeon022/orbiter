@@ -1464,7 +1464,7 @@
     var settingsDockBtn = makeDockItem(TI.settings, 'Settings', '/settings.html', page === 'settings', false);
     dockInner.appendChild(settingsDockBtn);
 
-    // Help (read-only guides): shown for the built-in guides or a collection called "anleitungen" (see applyInfo)
+    // Help (read-only guides): shown unless switched off in the settings (see applyInfo)
     var helpDockBtn = makeDockItem(TI.help, 'Help', '/hilfe.html', page === 'hilfe', false);
     helpDockBtn.id = 'xfce-help-btn'; helpDockBtn.style.display = 'none';
     dockInner.appendChild(helpDockBtn);
@@ -1569,7 +1569,7 @@
         if (siteEl) siteEl.textContent = info.siteName || (info.podPath || '').split('/').pop().replace('.pod', '');
 
         var helpBtn = document.getElementById('xfce-help-btn');
-        if (helpBtn) helpBtn.style.display = info.help !== false && (info.obsidian || (info.collections || []).some(function (c) { return c.id === 'anleitungen'; })) ? '' : 'none';
+        if (helpBtn) helpBtn.style.display = info.help !== false ? '' : 'none';
 
         // Collections in dock
         var colGroup = document.getElementById('xfce-dock-cols');
@@ -1618,6 +1618,10 @@
             over.forEach(function (c) { groupedIds.add(c.id); });
           }
 
+          // The guides live under Help: the group that holds «anleitungen» (or the collection alone) becomes Help's drawer.
+          var helpHome = info.help !== false && colById.anleitungen;
+          if (helpHome && !groupedIds.has('anleitungen')) { navGroups = Object.assign({}, navGroups, { Help: ['anleitungen'] }); groupedIds.add('anleitungen'); }
+
           // Drawer groups
           if (navGroups) {
             var drawerMax = 0, _hexSeq = 0;
@@ -1634,29 +1638,31 @@
               var anyActive = grpCols.some(function (c) {
                 return (page === 'entries' && activeCol === c.id) || (page === 'editor' && activeCol === c.id);
               });
-              var drawerItem = makeDockItem('⬡', groupLabel, null, anyActive, true);
-              dockBadge(drawerItem, grpCols.reduce(function (n, c) { return n + (c.drafts || 0); }, 0));
+              var isHelp = !!helpHome && grpCols.indexOf(colById.anleitungen) >= 0;
+              var drawerItem = isHelp ? makeDockItem(TI.help, 'Help', null, anyActive || page === 'hilfe', true) : makeDockItem('⬡', groupLabel, null, anyActive, true);
+              if (!isHelp) dockBadge(drawerItem, grpCols.reduce(function (n, c) { return n + (c.drafts || 0); }, 0));   // guides stay drafts on purpose
               // Hexagon with a fill level (entries in this drawer relative to the fullest drawer);
               // the outline turns a full 60° step on hover (CSS), the fill stays level.
               var gCount = grpCols.reduce(function (n, c) { return n + (c.total || 0) + (c.drafts || 0); }, 0);
               var gLevel = gCount > 0 ? Math.max(0.2, gCount / (drawerMax || 1)) : 0;
               var gId = 'dhx' + (++_hexSeq);
               var gHex = 'M12 2.5 20.2 7.25v9.5L12 21.5 3.8 16.75v-9.5z';
-              drawerItem.querySelector('.xfce-dock-icon').innerHTML =
+              if (!isHelp) drawerItem.querySelector('.xfce-dock-icon').innerHTML =
                 '<svg class="xfce-hex" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g class="xfce-hex-spin">' +
                 '<clipPath id="' + gId + '"><path d="' + gHex + '"/></clipPath>' +
                 '<g clip-path="url(#' + gId + ')"><g class="xfce-hex-counter"><rect class="xfce-hex-fill" x="-6" y="0" width="36" height="32" style="transform:translateY(24px)" data-y="' + Math.round((1 - gLevel) * 24) + '"/></g></g>' +
                 '<path class="xfce-hex-line" d="' + gHex + '"/></g></svg>';
-              drawerItem.title = groupLabel + ' · ' + gCount + (gCount === 1 ? ' entry' : ' entries');
+              drawerItem.title = isHelp ? 'Help' : groupLabel + ' · ' + gCount + (gCount === 1 ? ' entry' : ' entries');
               requestAnimationFrame(function () { requestAnimationFrame(function () {
                 var r = drawerItem.querySelector('.xfce-hex-fill'); if (r) r.style.transform = 'translateY(' + r.dataset.y + 'px)';
               }); });
               // inherits base .xfce-dock-icon sizing (20px, opacity .82)
-              colGroup.appendChild(drawerItem);
+              if (isHelp) { drawerItem.id = 'xfce-help-btn'; helpBtn.replaceWith(drawerItem); }
+              else colGroup.appendChild(drawerItem);
 
               // Build drawer popup with stats (reuses xfce-tools-popup styling)
               var popup = el('div', 'xfce-tools-popup xfce-drawer-popup');
-              popup.innerHTML = '<div style="padding:7px 14px 6px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px"><span style="font-size:11px;opacity:.6">⬡</span>' + escHtml(groupLabel) + '<button type="button" class="xfce-drawer-x" aria-label="Close">✕</button></div>';
+              popup.innerHTML = '<div style="padding:7px 14px 6px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px"><span style="font-size:11px;opacity:.6">⬡</span>' + escHtml(isHelp ? 'Help' : groupLabel) + '<button type="button" class="xfce-drawer-x" aria-label="Close">✕</button></div>';
               popup.querySelector('.xfce-drawer-x').addEventListener('click', function (e) { e.stopPropagation(); popup.classList.remove('open'); hideColPreview(); });
               var gAnl = null;
               grpCols.forEach(function (gc) {
@@ -1686,11 +1692,12 @@
               (((info.nav && info.nav.links) || {})[groupLabel] || []).forEach(function (l) {
                 if (l && /^(https?:\/\/|\/(?![\/\\]))/i.test(String(l.url || ''))) gExtra.push({ label: l.label || l.url, href: l.url, icon: '↗', ext: true });
               });
+              var helpLink = null;
               gExtra.forEach(function (x) {
                 var xa = el('a', 'xfce-tools-item' + (!x.ext && page === 'hilfe' ? ' active' : ''));
                 xa.href = x.href; if (x.ext) { xa.target = '_blank'; xa.rel = 'noopener'; }
                 xa.innerHTML = '<span class="xfce-tools-icon" style="font-size:12px;font-weight:700">' + x.icon + '</span><span>' + escHtml(x.label) + '</span>';
-                popup.appendChild(xa);
+                if (isHelp && !x.ext) { helpLink = xa; popup.insertBefore(xa, popup.children[1] || null); } else popup.appendChild(xa);
                 if (!x.ext) _palItems.push({ icon: x.icon, label: x.label, href: x.href, group: 'Collections' });
               });
               if (gAnl) popup.appendChild(gAnl);
@@ -1748,7 +1755,7 @@
               var wasOpen = false;
               drawerItem.addEventListener('pointerdown', function () { wasOpen = popup.classList.contains('open'); });
               drawerItem.addEventListener('click', function () {
-                if (!window.matchMedia('(max-width: 900px)').matches) return;
+                if (!window.matchMedia('(max-width: 900px)').matches) { if (helpLink) helpLink.click(); return; }
                 if (wasOpen) { popup.classList.remove('open'); hideColPreview(); } else showDrawer();
               });
               drawerItem.addEventListener('mouseenter', function () { if (!window.matchMedia('(max-width: 900px)').matches) showDrawer(); });
