@@ -13,8 +13,8 @@
   },
   "dependencies": {
     "@a83/orbiter-core": "*",
-    "@aws-sdk/client-s3": "^3.1188.0",
-    "@hono/node-server": "^2.1.11",
+    "@aws-sdk/client-s3": "^3.1193.0",
+    "@hono/node-server": "^2.1.13",
     "basic-ftp": "^6.2.6",
     "better-sqlite3": "^13.2.0",
     "electron-updater": "^6.8.11",
@@ -24,7 +24,7 @@
     "turndown": "^7.2.5"
   },
   "devDependencies": {
-    "electron": "45.7.0",
+    "electron": "45.8.2",
     "electron-builder": "^26.0.0"
   },
   "build": {
