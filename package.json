@@ -46,10 +46,10 @@
   },
   "devDependencies": {
     "cross-spawn": "7.1.2",
-    "minimatch": "11.0.18",
+    "minimatch": "11.0.19",
     "node-gyp": "13.2.0",
-    "tar": "8.1.9",
-    "ws": "8.23.3",
+    "tar": "8.1.10",
+    "ws": "8.23.4",
     "plist": "^5.2.2"
   }
 }
