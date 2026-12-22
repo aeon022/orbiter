@@ -64,7 +64,7 @@
     "mac": {
       "category": "public.app-category.productivity",
       "icon": "assets/icon.icns",
-      "x64ArchFiles": "**/node_modules/@img/**",
+      "x64ArchFiles": "**/node_modules/{@img,better-sqlite3}/**",
       "target": [
         {
           "target": "dmg",
