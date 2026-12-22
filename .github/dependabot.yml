@@ -8,6 +8,10 @@ updates:
     open-pull-requests-limit: 5
     # keep ranges that already allow the new version (e.g. peer astro >=6), only move the lockfile
     versioning-strategy: increase-if-necessary
+    ignore:
+      # 8.x needs Node >=22.13, engines allow 22.12
+      - dependency-name: cross-spawn
+        update-types: ['version-update:semver-major']
     groups:
       minor-and-patch:
         update-types: [minor, patch]

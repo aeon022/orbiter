@@ -1,6 +1,6 @@
 {
   "name": "@a83/orbiter-mcp",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "MCP server exposing Orbiter pod content as tools for AI agents",
   "type": "module",
   "main": "./src/server.js",
@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "@a83/orbiter-core": "^0.3.24",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "zod": "^4.6.6"
   }
 }
